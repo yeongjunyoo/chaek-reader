@@ -54,10 +54,10 @@ async function atomicJson(file, value) {
 }
 function within(root, relative) {
   if (typeof relative !== "string" || path.isAbsolute(relative))
-    throw Error("无效的书籍路径");
+    throw Error("Invalid book path");
   const full = path.resolve(root, relative);
   if (!full.startsWith(path.resolve(root) + path.sep))
-    throw Error("书籍路径超出书库目录");
+    throw Error("The book path is outside the library");
   return full;
 }
 function stable(value) {
@@ -120,7 +120,7 @@ async function readDevices(root) {
     try {
       devices.push(await json(path.join(folder, name)));
     } catch (e) {
-      errors.push(`同步快照 ${name}: ${e.cause?.message || e.message}`);
+      errors.push(`Sync snapshot ${name}: ${e.cause?.message || e.message}`);
     }
   }
   return { devices, errors };
@@ -142,7 +142,7 @@ async function readExtraCatalog(root) {
       if (record?.version === 2 && record.book) books.push(record.book);
     } catch (e) {
       if (e instanceof SyntaxError) corruptIds.add(name.slice(0, -5));
-      errors.push(`书目文件 ${name}: ${e.cause?.message || e.message}`);
+      errors.push(`Catalog file ${name}: ${e.cause?.message || e.message}`);
     }
   }
   return { books, errors, corruptIds };
@@ -154,7 +154,7 @@ async function recoverLocalJson(file, fallback, warnings) {
     if (!(e instanceof SyntaxError)) throw e;
     await fs.rename(file, `${file}.corrupt-${Date.now()}`).catch(() => {});
     warnings?.push(
-      `本地缓存 ${path.basename(file)} 已损坏并重置: ${e.cause?.message || e.message}`,
+      `Local cache ${path.basename(file)} was damaged and reset: ${e.cause?.message || e.message}`,
     );
     return fallback;
   }
@@ -197,7 +197,7 @@ class Library {
   }
   async configure(root) {
     if (this.active.size || this.opening.size || this.sweeping)
-      throw Error("请先返回书库，等待下载或清理完成，再更改书库");
+      throw Error("Return to the library and wait for downloads or cleanup to finish before changing libraries");
     const exists = await Promise.all(
       ["catalog.json", "library.json"].map((n) =>
         fs
@@ -244,7 +244,7 @@ class Library {
         !/^[a-zA-Z0-9_-]{1,100}$/.test(catalog.libraryId)
       )
         throw Error(
-          "不支持的 catalog.json 格式，需要 version 2 与稳定的 libraryId",
+          "Unsupported catalog.json. Version 2 and a stable libraryId are required.",
         );
       return {
         libraryId: catalog.libraryId,
@@ -261,7 +261,7 @@ class Library {
     }
     const raw = await json(path.join(root, "library.json"));
     if (!Array.isArray(raw))
-      throw Error("请选择包含 library.json 或 catalog.json 的云端书库文件夹");
+      throw Error("Choose a cloud library folder containing library.json or catalog.json");
     const combined = new Map(raw.map((b) => [b.asset_id, b]));
     for (const book of extra) {
       if (book.deleted) combined.delete(book.id);
@@ -326,7 +326,7 @@ class Library {
     const { raw, libraryId, errors: catalogErrors = [] } = catalog;
     const { warnings: bindWarnings, stateRecovered } =
       await this.bind(libraryId);
-    if (!Array.isArray(raw)) throw Error("library.json 格式不正确");
+    if (!Array.isArray(raw)) throw Error("Invalid library.json format");
     this.items = new Map(
       raw.filter((b) => b.asset_id).map((b) => [b.asset_id, b]),
     );
@@ -436,8 +436,8 @@ class Library {
       }
       return {
         id: b.asset_id,
-        title: b.title || "未命名图书",
-        author: b.author || "未知作者",
+        title: b.title || "Untitled book",
+        author: b.author || "Unknown author",
         file: b.file,
         format: path
           .extname(b.file || "")
@@ -496,16 +496,16 @@ class Library {
   async bookPath(id) {
     const item = this.items.get(id);
     if (!item?.file || item.file.startsWith("unvalidated-books/"))
-      throw Error("这本书是未验证的备份，暂不能打开");
+      throw Error("This is an unverified backup and cannot be opened yet");
     const file = within(this.config.root, item.file);
     const real = await fs.realpath(file);
     const root = await fs.realpath(this.config.root);
-    if (!real.startsWith(root + path.sep)) throw Error("书籍链接超出书库目录");
+    if (!real.startsWith(root + path.sep)) throw Error("The book link points outside the library");
     return real;
   }
   async read(id) {
     if (this.merged?.[id]?.lifecycle?.deleted)
-      throw Error("这本书已在最近删除中，请先恢复");
+      throw Error("This book is in Recently Deleted. Restore it first.");
     const epoch = (this.epochs.get(id) || 0) + 1;
     this.epochs.set(id, epoch);
     const localDir = this.localDir,
@@ -519,7 +519,7 @@ class Library {
         item.sha256 &&
         crypto.createHash("sha256").update(bytes).digest("hex") !== item.sha256
       )
-        throw Error("书籍校验失败，云盘可能还在同步，请稍后重试");
+        throw Error("Book verification failed. Cloud sync may still be running; try again later.");
       const prepared = await formats.prepare(
         file,
         bytes,
@@ -552,7 +552,7 @@ class Library {
       const real = await fs.realpath(file),
         root = await fs.realpath(this.config.root);
       if (!real.startsWith(root + path.sep))
-        throw Error("封面路径超出书库目录");
+        throw Error("The cover path is outside the library");
       const ext = path.extname(file).toLowerCase(),
         mime = {
           ".jpg": "image/jpeg",
@@ -648,8 +648,8 @@ class Library {
   }
   async release(id) {
     if (this.active.has(id) || this.opening.has(id))
-      throw Error("请先关闭这本书，再释放本地空间");
-    if (this.downloads[id]?.offline) throw Error("请先取消“保留离线”");
+      throw Error("Close this book before removing its local download");
+    if (this.downloads[id]?.offline) throw Error("Turn off Keep Offline first");
     const result = await this.cloud.release(await this.bookPath(id));
     if (result.state === "cloud")
       await this.formats.remove(this.downloads[id]?.convertedKey);
@@ -660,7 +660,7 @@ class Library {
     if (keep) {
       const wasActive = this.active.has(id);
       const data = await this.read(id); // User explicitly requested an offline download.
-      if (!data.length) throw Error("书籍为空");
+      if (!data.length) throw Error("The book is empty");
       if (!wasActive) this.active.delete(id);
       const status = (
         await this.cloud.inspect([{ id, path: await this.bookPath(id) }])
@@ -733,10 +733,10 @@ class Library {
         try {
           const ext = path.extname(file).slice(1).toLowerCase();
           if (![...BUILTIN, ...CALIBRE].includes(ext))
-            throw Error("不支持此格式：" + ext);
+            throw Error("Unsupported format: " + ext);
           const stat = await fs.stat(file);
           if (!stat.isFile() || stat.size > 512 * 1048576)
-            throw Error("文件过大（上限 512 MB）或不是普通文件");
+            throw Error("The file exceeds 512 MB or is not a regular file");
           const bytes = await fs.readFile(file),
             sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
           const id = crypto.randomUUID(),
@@ -748,7 +748,7 @@ class Library {
           const book = {
             id,
             title: path.basename(file, path.extname(file)),
-            author: "未知作者",
+            author: "Unknown author",
             content: { path: relative, revision: sha256, sha256 },
             addedAt: new Date().toISOString(),
             collections: [],
@@ -770,12 +770,12 @@ class Library {
   }
   setDeleted(id, deleted) {
     if (typeof deleted !== "boolean")
-      return Promise.reject(Error("无效的删除操作"));
+      return Promise.reject(Error("Invalid delete operation"));
     return this.save(id, { lifecycle: { deleted } });
   }
   save(id, patch) {
     const run = async () => {
-      if (!this.items.has(id)) throw Error("未知图书");
+      if (!this.items.has(id)) throw Error("Unknown book");
       // Read arriving remote fields before combining a local partial edit.
       // A favorite toggle must not discard a remote finished/want flag.
       try {
@@ -789,12 +789,12 @@ class Library {
         /* Local edits stay available while the provider is offline. */
       }
       if (this.merged?.[id]?.lifecycle?.deleted && !patch.lifecycle)
-        throw Error("这本书已在其他设备删除，请先恢复");
+        throw Error("This book was deleted on another device. Restore it first.");
       if (
         patch.lifecycle?.deleted &&
         (this.active.has(id) || this.opening.has(id))
       )
-        throw Error("请先关闭这本书，再删除");
+        throw Error("Close this book before deleting it");
       const current = (this.device.books[id] ||= { marks: {} });
       const now = new Date(
         Math.max(
@@ -851,7 +851,7 @@ class Library {
     } catch (e) {
       return {
         synced: false,
-        error: `已保存在本机，等待写入云盘：${e.message}`,
+        error: `Saved locally. Waiting to write to the cloud folder: ${e.message}`,
       };
     }
   }

@@ -1,14 +1,24 @@
-# Books desktop design
+# Chaek desktop design
 
-Reference: `books-reference.png`, generated with the built-in ImageGen tool. The user chose Mac Books. The reference shows the library, reading view, themes, narration and desktop subtitles as one coordinated system.
+Direction: a lightweight, Linear-inspired reading workspace without the generic AI SaaS formula. A green-black sidebar and a single spruce accent identify the product; cool neutral surfaces keep the library and reader quiet. The interface is English-only and book content remains unchanged.
 
-- Main background #ffffff; sidebar #f4f3f1; orange #e87822; primary text #262422; muted #8c8986; separators #e6e4e1.
-- UI: system sans-serif, 13px controls, 12px metadata, 30px semibold library heading. Reading: Chinese serif, 21px default, 1.8 line height.
-- Sidebar 220px. Open shelves with 128px covers, 36px column gaps; no enclosing cards. Real EPUB covers, restrained spine shadow, two-line titles and progress underneath.
-- Reading uses a 56px toolbar, generous horizontal margins, a centered canvas, a progress row and a 64px narration bar. Six appearance themes. Theme popover right aligned below toolbar.
-- Line icons from Lucide, 18px, 1.7px stroke. Selected navigation uses a pale orange fill. Focus rings and control labels remain visible to keyboard/assistive technology.
-- Native Windows window controls are used on Windows. The Mac version uses its native title bar. No decorative imitation traffic lights.
-- Overlay: frameless, transparent, always on top; white text with dark outline, orange current word; hover controls, adjustable background, font, line count, dimensions, alignment and mouse lock.
-- Application screens: library, search and filters, EPUB reader, PDF reader, contents/notes/search drawer, reading themes, voice settings, subtitle settings, library connection.
+- Core tokens: accent `#177c68`; accent hover `#0f624f`; accent soft `#e7f3ef`; sidebar `#101714`; workspace `#f7f8f7`; surface `#ffffff`; primary text `#242a27`; muted text `#71717c`; separators `#e0e6e3`; control boundaries `#89968f`.
+- Typography: native system sans with Segoe UI on Windows and platform fonts elsewhere. Use 13px controls, 12px metadata and a 30px library heading. Use tabular numerals for changing counters rather than another font family.
+- Library: 232px dark sidebar, compact Lucide navigation, a solid spruce selected state, a clear search field and responsive open cover shelves. Do not enclose books in cards. Use whitespace and separators for grouping, real EPUB/PDF cover artwork and restrained cover shadows; list view uses flat rows rather than floating tiles.
+- Reading: neutral page themes remain independent of the product accent. Use a 54px toolbar, centered title, generous content margins, a 44px progress row and a 64px narration bar. Spruce is reserved for interactive state and playback controls.
+- Controls: Lucide line icons at 18px with a 1.7px stroke. Use 6-10px corner radii, explicit hover/focus states and short 160ms transitions. No decorative badges, gradients or artificial dashboard metrics.
+- Accessibility: keep visible keyboard focus, accessible control names, reduced-motion support and native Windows/macOS window controls. Do not imitate macOS traffic lights on Windows.
+- Korean content: preserve Unicode text and EPUB structure, use explicit Korean serif/sans fallbacks inside the EPUB iframe, and verify EPUB/PDF rendering, search, position persistence and mixed-script content with synthetic books.
+- Overlay: frameless, transparent and always on top, with adjustable text, outline, background, line count, alignment and mouse lock. Product styling must not reduce subtitle readability.
+- Application icon: green-black rounded square, a spruce vertical block and a white/mint open-book mark. The SVG in `icon.svg` is canonical; `desktop/icon.png` is generated from it.
 
-ImageGen prompt is the initial generation request from this chat: high fidelity Mac Books Chinese library and reading window, white surfaces, light gray sidebar, orange accent, six themes, native text/line icons, narration controls and transparent subtitles. Generated book covers in the reference are conceptual only; the application extracts real covers from the user's own library.
+## Anti-slop review
+
+The design review separates subjective sameness from testable usability. Aesthetic checks draw on current criticism of generated interfaces; accessibility checks use WCAG 2.2 and platform guidance. No motif is treated as proof of AI authorship.
+
+- No purple-blue gradient, cream/rust editorial template, glassmorphism or colored glow.
+- No enclosing book cards, nested feature cards, decorative badges, hero eyebrow, fake metrics or oversized marketing hero in the reading workspace.
+- No generic Inter-led template typography. One native UI family is used; book typography remains independently adjustable.
+- No hover lift, left-edge decorative state stripe or idle decorative animation. Motion is reserved for meaningful page transitions and honors reduced motion.
+- Text and control boundaries are checked numerically; menus, dialogs and focus states are checked in the actual Electron surface.
+- Copy describes concrete reading and sync behavior without promotional claims. Existing status messages remain functional rather than decorative.

@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const JSZip = require("jszip");
 const { Formats, decode, copyCompanions } = require("../desktop/formats.cjs");
-const item = { asset_id: "test", title: "测试书", author: "Example" };
+const item = { asset_id: "test", title: "한국어 책", author: "Example" };
 async function fixture(t) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "booksplus-format-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
@@ -13,16 +13,16 @@ async function fixture(t) {
 }
 test("TXT detects Unicode and GB18030, produces stable EPUB chapters", async (t) => {
   const { dir, formats } = await fixture(t);
-  assert.equal(decode(Buffer.from([0xd6, 0xd0, 0xce, 0xc4])), "中文");
-  assert.equal(decode(Buffer.from([255, 254, 0x2d, 0x4e])), "中");
+  assert.equal(decode(Buffer.from([0xd6, 0xd0, 0xce, 0xc4])).codePointAt(0), 0x4e2d);
+  assert.equal(decode(Buffer.from([255, 254, 0x2d, 0x4e])).codePointAt(0), 0x4e2d);
   const file = path.join(dir, "test.txt"),
-    bytes = Buffer.from("第一章 开始\n中文内容。\n第二章 后来\n继续阅读。");
+    bytes = Buffer.from("Chapter 1 Begin\n한국어 내용입니다.\nChapter 2 Later\n계속 읽습니다.");
   const out = await formats.prepare(file, bytes, item),
     zip = await JSZip.loadAsync(out);
-  assert.match(await zip.file("OPS/nav.xhtml").async("string"), /第二章/);
+  assert.match(await zip.file("OPS/nav.xhtml").async("string"), /Chapter 2/);
   assert.match(
     await zip.file("OPS/chapter0.xhtml").async("string"),
-    /中文内容/,
+    /한국어 내용입니다/,
   );
   assert.deepEqual(out, await formats.prepare(file, bytes, item));
 });
@@ -65,13 +65,13 @@ test("Markdown and FB2 retain headings, emphasis and embedded images", async (t)
     /<strong>world<\/strong>/,
   );
   const xml =
-    '<FictionBook xmlns:l="http://www.w3.org/1999/xlink"><body><section><title><p>章节</p></title><p>这段<emphasis>文字</emphasis></p><image l:href="#cover"/></section></body><binary id="cover" content-type="image/png">aW1hZ2U=</binary></FictionBook>';
+    '<FictionBook xmlns:l="http://www.w3.org/1999/xlink"><body><section><title><p>장</p></title><p>한국어 <emphasis>텍스트</emphasis></p><image l:href="#cover"/></section></body><binary id="cover" content-type="image/png">aW1hZ2U=</binary></FictionBook>';
   zip = await JSZip.loadAsync(
     await formats.prepare(path.join(dir, "book.fb2"), Buffer.from(xml), item),
   );
   assert.match(
     await zip.file("OPS/chapter0.xhtml").async("string"),
-    /<em>文字<\/em>/,
+    /<em>텍스트<\/em>/,
   );
   assert.equal(await zip.file("OPS/image0.png").async("string"), "image");
   await assert.rejects(
@@ -80,7 +80,7 @@ test("Markdown and FB2 retain headings, emphasis and embedded images", async (t)
       Buffer.from('<!DOCTYPE a [<!ENTITY b "bad">]><FictionBook/>'),
       item,
     ),
-    /实体/,
+    /entity/i,
   );
 });
 test("CBZ and CBT natural page order, fixed layout and expanded size guard", async (t) => {
@@ -122,6 +122,6 @@ test("unknown formats and missing Calibre return useful errors without changing 
   );
   await assert.rejects(
     formats.prepare(path.join(dir, "book.exe"), Buffer.from("original"), item),
-    /尚不支持/,
+    /Unsupported/i,
   );
 });

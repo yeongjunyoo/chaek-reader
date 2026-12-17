@@ -11,11 +11,10 @@ import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { ReaderHandle, ReaderProps } from "./engine";
 import { splitText } from "./text";
 import type { Sentence } from "../types";
-import { t, useLocale } from "../i18n";
+import { t } from "../i18n";
 GlobalWorkerOptions.workerSrc = workerUrl;
 export const PdfView = forwardRef<ReaderHandle, ReaderProps>(
   function PdfView(props, ref) {
-    useLocale();
     const canvas = useRef<HTMLCanvasElement>(null);
     const docRef = useRef<PDFDocumentProxy | null>(null);
     const [page, setPage] = useState(props.initial.page || 1);
@@ -156,7 +155,7 @@ export const PdfView = forwardRef<ReaderHandle, ReaderProps>(
           latest.current.onToc(
             Array.from({ length: doc.numPages }, (_, i) => ({
               id: String(i + 1),
-              label: `第 ${i + 1} 页`,
+              label: `Page ${i + 1}`,
               href: String(i + 1),
               depth: 0,
             })),
@@ -165,7 +164,7 @@ export const PdfView = forwardRef<ReaderHandle, ReaderProps>(
           latest.current.onReady();
         })
         .catch((e) => {
-          if (!disposed) latest.current.onError(`无法打开 PDF：${e.message}`);
+          if (!disposed) latest.current.onError(`Could not open PDF: ${e.message}`);
         });
       const observer = new ResizeObserver((entries) =>
         setWidth(Math.min(1100, entries[0].contentRect.width - 64)),
@@ -221,7 +220,7 @@ export const PdfView = forwardRef<ReaderHandle, ReaderProps>(
                 page,
                 progress:
                   doc.numPages > 1 ? (page - 1) / (doc.numPages - 1) : 1,
-                label: `${page} / ${doc.numPages} 页`,
+                label: `${page} / ${doc.numPages} pages`,
               },
               persist,
             );
@@ -245,7 +244,7 @@ export const PdfView = forwardRef<ReaderHandle, ReaderProps>(
           (props.settings.theme === "focus" ? " pdf-dark" : "")
         }
       >
-        <canvas ref={canvas} aria-label={t("PDF 第 {0} 页", [page])} />
+        <canvas ref={canvas} aria-label={t("PDF page {0}", [page])} />
       </div>
     );
   },

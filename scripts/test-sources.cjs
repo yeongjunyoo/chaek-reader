@@ -51,7 +51,6 @@ function pagePng(color) {
   await atomicJson(path.join(user, "config.json"), {
     root,
     settings: {
-      language: "en",
       mac: { mode: "reader", login: false, writeback: false },
       reading: { pageTurn: "none" },
       updates: { autoCheck: false },

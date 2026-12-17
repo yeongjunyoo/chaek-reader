@@ -5,16 +5,16 @@ const fs = require("node:fs/promises"),
   assert = require("node:assert/strict");
 const { Library } = require("../desktop/library.cjs");
 async function stage(task) {
-  assert.ok(path.basename(task.root).startsWith("BooksPlus QA "));
+  assert.ok(path.basename(task.root).startsWith("Chaek QA "));
   const library = await new Library(task.user).init();
   try {
     if (task.action === "seed") {
       await fs.mkdir(task.root, { recursive: true });
       await library.configure(task.root);
-      const file = path.join(task.user, "Synthetic 双机验收.txt");
+      const file = path.join(task.user, "Synthetic Two Host Acceptance.txt");
       await fs.writeFile(
         file,
-        "Synthetic BooksPlus two-host test. 中文云盘验证。\n".repeat(300),
+        "Synthetic Chaek two-host test. 클라우드 검증입니다.\n".repeat(300),
       );
       const result = await library.import([file]);
       assert.deepEqual(result.failed, []);
@@ -82,10 +82,10 @@ async function stage(task) {
     } else if (task.action === "delete") {
       await library.setDeleted(e.id, true);
     } else if (task.action === "restore") {
-      await assert.rejects(library.read(e.id), /删除/);
+      await assert.rejects(library.read(e.id), /deleted/i);
       await assert.rejects(
         library.save(e.id, { reading: { progress: 0 } }),
-        /删除/,
+        /deleted/i,
       );
       await library.setDeleted(e.id, false);
     }

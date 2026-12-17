@@ -25,15 +25,15 @@ test("deletion converges across replicas, stale reading cannot resurrect, restor
   const deleted = await b.load();
   assert.equal(deleted.books.length, 0);
   assert.equal(deleted.trash[0].id, id);
-  await assert.rejects(b.save(id, { reading: { progress: 0.1 } }), /删除/);
-  await assert.rejects(b.read(id), /删除/);
+  await assert.rejects(b.save(id, { reading: { progress: 0.1 } }), /deleted/i);
+  await assert.rejects(b.read(id), /deleted/i);
   await b.setDeleted(id, false);
   const restored = await a.load();
   assert.equal(restored.books[0].state.reading.progress, 0.42);
   assert.equal(restored.books[0].state.marks.m.text, "keep");
   assert.deepEqual(await fs.readFile(await a.bookPath(id)), source);
   a.active.add(id);
-  await assert.rejects(a.setDeleted(id, true), /关闭/);
+  await assert.rejects(a.setDeleted(id, true), /close/i);
 });
 test("offline deletion survives restart and retries without altering exporter input", async (t) => {
   const dir = await fs.mkdtemp(
@@ -131,7 +131,7 @@ test("missing, corrupt and older provider snapshots cannot roll back observed de
   assert.equal((await restarted.load()).trash.length, 1);
   await assert.rejects(
     restarted.save(id, { reading: { progress: 0 } }),
-    /删除/,
+    /deleted/i,
   );
   await remote.setDeleted(id, false);
   assert.equal(

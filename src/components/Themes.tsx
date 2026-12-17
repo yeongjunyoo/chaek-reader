@@ -1,4 +1,4 @@
-import { t, useLocale } from "../i18n";
+import { t } from "../i18n";
 import type { ReadSettings } from "../types";
 import { themes } from "../defaults";
 import { Check, Minus, Plus } from "lucide-react";
@@ -10,20 +10,19 @@ export function Themes({
   settings: ReadSettings;
   onChange: (s: ReadSettings) => void;
 }) {
-  useLocale();
   const update = (patch: Partial<ReadSettings>) => onChange({ ...s, ...patch });
   return (
-    <div className="theme-popover" role="dialog" aria-label={t("主题与设置")}>
+    <div className="theme-popover" role="dialog" aria-label={t("Themes and settings")}>
       <div className="text-size">
         <IconButton
-          label={t("减小字号")}
+          label={t("Decrease font size")}
           disabled={s.size <= 14}
           onClick={() => update({ size: Math.max(14, s.size - 1) })}
         >
           <span style={{ fontSize: 15 }}>A</span>
         </IconButton>
         <input
-          aria-label={t("阅读字号")}
+          aria-label={t("Reading font size")}
           type="range"
           min={14}
           max={38}
@@ -31,7 +30,7 @@ export function Themes({
           onChange={(e) => update({ size: Number(e.target.value) })}
         />
         <IconButton
-          label={t("增大字号")}
+          label={t("Increase font size")}
           disabled={s.size >= 38}
           onClick={() => update({ size: Math.min(38, s.size + 1) })}
         >
@@ -41,7 +40,7 @@ export function Themes({
       <div className="theme-grid">
         {Object.entries(themes).map(([id, theme]) => (
           <button
-            aria-label={t("{0}主题", [t(theme.name)])}
+            aria-label={t("{0} theme", [t(theme.name)])}
             aria-pressed={s.theme === id}
             key={id}
             className={s.theme === id ? "selected" : ""}
@@ -55,23 +54,23 @@ export function Themes({
         ))}
       </div>
       <label className="setting-row">
-        <span>{t("翻页效果")}</span>
+        <span>{t("Page transition")}</span>
         <select
-          aria-label={t("翻页效果")}
+          aria-label={t("Page transition")}
           value={s.pageTurn}
           disabled={s.scroll}
           onChange={(e) =>
             update({ pageTurn: e.target.value as ReadSettings["pageTurn"] })
           }
         >
-          <option value="curl">{t("拟真卷页")}</option>
-          <option value="slide">{t("滑动")}</option>
-          <option value="fade">{t("淡入淡出")}</option>
-          <option value="none">{t("无动画")}</option>
+          <option value="curl">{t("Page curl")}</option>
+          <option value="slide">{t("Slide")}</option>
+          <option value="fade">{t("Fade")}</option>
+          <option value="none">{t("None")}</option>
         </select>
       </label>
       <Range
-        label={t("翻页时长")}
+        label={t("Transition duration")}
         min={250}
         max={1000}
         step={50}
@@ -81,23 +80,23 @@ export function Themes({
         onChange={(turnDuration) => update({ turnDuration })}
       />
       {s.scroll ? (
-        <p className="help">{t("垂直滚动时不播放翻页动画。")}</p>
+        <p className="help">{t("Page animations are disabled while scrolling vertically.")}</p>
       ) : null}
       <label className="setting-row">
-        <span>{t("字体")}</span>
+        <span>{t("Font")}</span>
         <select
           value={s.font}
-          aria-label={t("阅读字体")}
+          aria-label={t("Reading font")}
           onChange={(e) => update({ font: e.target.value })}
         >
-          <option value="serif">{t("宋体 / 衬线体")}</option>
-          <option value="sans">{t("黑体 / 无衬线体")}</option>
+          <option value="serif">{t("Songti / Serif")}</option>
+          <option value="sans">{t("System / Sans-serif")}</option>
           <option value="georgia">Georgia</option>
-          <option value="kai">{t("楷体")}</option>
+          <option value="kai">{t("Kaiti")}</option>
         </select>
       </label>
       <Range
-        label={t("行间距")}
+        label={t("Line spacing")}
         min={1.2}
         max={2.6}
         step={0.1}
@@ -105,7 +104,7 @@ export function Themes({
         onChange={(lineHeight) => update({ lineHeight })}
       />
       <Range
-        label={t("字间距")}
+        label={t("Letter spacing")}
         min={0}
         max={4}
         step={0.2}
@@ -113,7 +112,7 @@ export function Themes({
         onChange={(letterSpacing) => update({ letterSpacing })}
       />
       <Range
-        label={t("段落间距")}
+        label={t("Paragraph spacing")}
         min={0}
         max={2}
         step={0.1}
@@ -121,7 +120,7 @@ export function Themes({
         onChange={(paragraphSpacing) => update({ paragraphSpacing })}
       />
       <Range
-        label={t("页面亮度")}
+        label={t("Page brightness")}
         min={0.4}
         max={1}
         step={0.05}
@@ -129,32 +128,32 @@ export function Themes({
         onChange={(brightness) => update({ brightness })}
       />
       <div className="setting-row">
-        <span>{t("允许双页显示")}</span>
+        <span>{t("Allow two-page spreads")}</span>
         <Switch
-          label={t("允许双页显示")}
+          label={t("Allow two-page spreads")}
           checked={s.spread}
           onChange={(spread) => update({ spread })}
         />
       </div>
       <div className="setting-row">
-        <span>{t("垂直滚动")}</span>
+        <span>{t("Vertical scrolling")}</span>
         <Switch
-          label={t("垂直滚动")}
+          label={t("Vertical scrolling")}
           checked={s.scroll}
           onChange={(scroll) => update({ scroll })}
         />
       </div>
       <label className="setting-row">
-        <span>{t("文字对齐")}</span>
+        <span>{t("Text alignment")}</span>
         <select
-          aria-label={t("阅读文字对齐")}
+          aria-label={t("Reading text alignment")}
           value={s.alignment}
           onChange={(e) =>
             update({ alignment: e.target.value as ReadSettings["alignment"] })
           }
         >
-          <option value="justify">{t("两端对齐")}</option>
-          <option value="left">{t("左对齐")}</option>
+          <option value="justify">{t("Justified")}</option>
+          <option value="left">{t("Left")}</option>
         </select>
       </label>
     </div>

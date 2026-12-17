@@ -7,7 +7,7 @@ const SEC_MS_GEC_VERSION_V2 = `2-${CHROMIUM_FULL_VERSION}`;
 const TRUSTED_CLIENT_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
 const WINDOWS_FILE_TIME_EPOCH = 11644473600n;
 
-// 固定前缀使用 Base64 分段存储
+// Store the fixed prefix in Base64 segments.
 const PREFIX = Buffer.from(
   [
     "Q29weXJpZ2h0IChDKSBNaWNyb3NvZnQg",
@@ -118,10 +118,10 @@ function cs64Digest(data, shaDigest) {
 }
 
 /**
- * 根据 Unix 时间戳生成 Sec-MS-GEC v2 Token
+ * Generate a Sec-MS-GEC v2 token from a Unix timestamp.
  *
- * @param unixSeconds Unix 时间戳（秒）
- * @returns CS64-SHA256 格式的 Token
+ * @param unixSeconds Unix timestamp in seconds
+ * @returns Token in CS64-SHA256 format
  */
 function generateSecMsGecToken_V2(unixSeconds = Date.now() / 1000) {
   if (!Number.isFinite(unixSeconds)) {

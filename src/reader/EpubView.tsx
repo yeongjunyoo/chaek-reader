@@ -339,8 +339,8 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
               cfi: location.start.cfi,
               progress: Math.max(0, Math.min(1, fraction || 0)),
               label: fixed
-                ? `${location.start.index + 1} / ${pageCount} 页`
-                : `${location.start.displayed.page} / ${location.start.displayed.total} · 本章${locationsReady.current ? "" : "（正在索引）"}`,
+                ? `${location.start.index + 1} / ${pageCount} pages`
+                : `${location.start.displayed.page} / ${location.start.displayed.total} · This chapter${locationsReady.current ? "" : " (indexing)"}`,
             },
             persist,
           );
@@ -355,7 +355,7 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
           } catch {
             await rendition.display();
             latest.current.onError(
-              "原阅读位置与此 EPUB 不匹配，正在按导出进度定位",
+              "The saved position does not match this EPUB. Restoring by exported progress instead.",
             );
           }
         } else if (fixed)
@@ -395,7 +395,7 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
       };
       setup().catch((e) => {
         if (!disposed)
-          latest.current.onError(`无法打开 EPUB：${e.message || e}`);
+          latest.current.onError(`Could not open EPUB: ${e.message || e}`);
       });
       return () => {
         disposed = true;

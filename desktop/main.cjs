@@ -28,11 +28,11 @@ const {
   validateCloudRoot,
 } = require("./apple-books.cjs");
 
-app.setName("Books+");
+app.setName("Chaek");
 app.setPath(
   "userData",
   process.env.READER_USER_DATA ||
-    path.join(app.getPath("appData"), "icloud-books-reader"),
+    path.join(app.getPath("appData"), "Chaek"),
 );
 const primaryInstance = app.requestSingleInstanceLock();
 if (!primaryInstance) app.quit();
@@ -63,10 +63,8 @@ let appleSync,
   quitting = false,
   quitReady = false;
 const isMac = process.platform === "darwin";
-const language = () =>
-  library?.config.settings?.language === "en" ? "en" : "zh";
-const t = (key, values = []) => translate(language(), key, values);
-const tm = (message) => translateMessage(language(), message);
+const t = (key, values = []) => translate(key, values);
+const tm = (message) => translateMessage(message);
 function showMain(settings = false) {
   if (!library || quitting) return;
   if (!main) createMain(settings ? "mac" : undefined);
@@ -83,39 +81,39 @@ function updateApplicationMenu() {
     Menu.buildFromTemplate([
       ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
       {
-        label: t("图书"),
+        label: t("Books"),
         submenu: [
           {
-            label: t("打开书库文件夹…"),
+            label: t("Open library folder…"),
             click: () => main?.webContents.send("app:choose"),
           },
           { type: "separator" },
-          { role: "quit", label: t("退出") },
+          { role: "quit", label: t("Quit") },
         ],
       },
       {
-        label: t("编辑"),
+        label: t("Edit"),
         submenu: [
-          { role: "undo", label: t("撤销") },
-          { role: "redo", label: t("重做") },
+          { role: "undo", label: t("Undo") },
+          { role: "redo", label: t("Redo") },
           { type: "separator" },
-          { role: "cut", label: t("剪切") },
-          { role: "copy", label: t("复制") },
-          { role: "paste", label: t("粘贴") },
-          { role: "selectAll", label: t("全选") },
+          { role: "cut", label: t("Cut") },
+          { role: "copy", label: t("Copy") },
+          { role: "paste", label: t("Paste") },
+          { role: "selectAll", label: t("Select all") },
         ],
       },
       {
-        label: t("显示"),
+        label: t("View"),
         submenu: [
-          { role: "togglefullscreen", label: t("全屏") },
+          { role: "togglefullscreen", label: t("Full screen") },
           {
-            label: t("桌面字幕"),
+            label: t("Desktop Subtitles"),
             accelerator: "CommandOrControl+Shift+D",
             click: () => showOverlay(!overlay?.isVisible()),
           },
           {
-            label: t("锁定 / 解锁字幕"),
+            label: t("Lock / unlock subtitles"),
             accelerator: "CommandOrControl+Shift+L",
             click: () => setLocked(!locked),
           },
@@ -129,7 +127,7 @@ function updateTray() {
   if (!tray) return;
   const status = appleSync?.getStatus();
   tray.setToolTip(
-    `Books+ · ${status?.running ? t("正在同步") : status?.error ? t("同步需要处理") : status?.enabled ? t("Apple Books 同步") : t("阅读器")}`,
+    `Chaek · ${status?.running ? t("Syncing") : status?.error ? t("Sync needs attention") : status?.enabled ? t("Apple Books Sync") : t("Reader")}`,
   );
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -137,26 +135,26 @@ function updateTray() {
         label:
           (status?.error && tm(status.error)) ||
           (status?.running
-            ? t("正在同步…")
+            ? t("Syncing…")
             : status?.enabled
-              ? t("Apple Books · {0} 本已映射", [status?.mappings?.length || 0])
-              : t("Apple Books 同步已停用")),
+              ? t("Apple Books · {0} books mapped", [status?.mappings?.length || 0])
+              : t("Apple Books sync disabled")),
         enabled: false,
       },
-      { label: t("打开 Books+"), click: () => showMain() },
-      { label: t("设置与同步状态…"), click: () => showMain(true) },
+      { label: t("Open Chaek"), click: () => showMain() },
+      { label: t("Settings and sync status…"), click: () => showMain(true) },
       {
-        label: t("选择云盘书库…"),
+        label: t("Choose cloud library…"),
         click: () => chooseLibrary().catch(showNativeError),
       },
       {
-        label: t("立即同步"),
+        label: t("Sync now"),
         enabled: !!status?.enabled,
         click: () => appleSync.sync(),
       },
       { type: "separator" },
       {
-        label: t("退出 Books+"),
+        label: t("Quit Chaek"),
         accelerator: "Command+Q",
         click: () => app.quit(),
       },
@@ -164,11 +162,11 @@ function updateTray() {
   );
 }
 function showNativeError(error) {
-  dialog.showErrorBox("Books+", tm(error.message));
+  dialog.showErrorBox("Chaek", tm(error.message));
 }
 async function chooseLibrary() {
   const result = await dialog.showOpenDialog({
-    title: t("选择云端书库文件夹"),
+    title: t("Choose cloud library folder"),
     properties: ["openDirectory", "createDirectory"],
   });
   if (result.canceled) return null;
@@ -189,9 +187,9 @@ async function chooseLibrary() {
   }
 }
 async function setMacSettings(patch) {
-  if (!isMac) throw Error(t("此设置仅适用于 macOS"));
+  if (!isMac) throw Error(t("This setting is only available on macOS"));
   if (!patch || !["sync", "reader", "both"].includes(patch.mode))
-    throw Error(t("请选择运行模式"));
+    throw Error(t("Choose a mode"));
   const mac = {
     mode: patch.mode,
     login: !!patch.login,
@@ -244,7 +242,7 @@ function createMain(settingsTab) {
     height: 860,
     minWidth: 780,
     minHeight: 560,
-    title: "Books+",
+    title: "Chaek",
     icon: path.join(__dirname, "icon.png"),
     backgroundColor: "#ffffff",
     show: false,
@@ -373,7 +371,7 @@ function handle(channel, fn, overlayAllowed = false) {
       event.sender !== main?.webContents &&
       !(overlayAllowed && event.sender === overlay?.webContents)
     )
-      throw Error(t("不允许此窗口执行该操作"));
+      throw Error(t("This window is not allowed to perform this operation"));
     return fn(...args);
   });
 }
@@ -399,12 +397,12 @@ app
     if (isMac && !library.config.settings?.mac?.mode) {
       const result = await dialog.showMessageBox({
         type: "question",
-        title: t("欢迎使用 Books+"),
-        message: t("你想怎样使用 Books+？"),
+        title: t("Welcome to Chaek"),
+        message: t("How would you like to use Chaek?"),
         detail: t(
-          "只同步：登录后在菜单栏同步 Apple Books，不显示 Dock 图标。\n只阅读：使用阅读器、朗读与字幕。\n两者都用：阅读器与后台同步同时运行。\n同步模式会自动导入新的云端 EPUB/PDF；同修订 EPUB 的新进度会通过深链接回写，可能打开 Books。可在设置中关闭自动位置回写。",
+          "Sync only: sync Apple Books from the menu bar at login, without a Dock icon.\nReader only: read books, listen and use subtitles.\nReader and sync: use the reader and background sync together.\nSync mode imports new cloud EPUB/PDF files automatically. New positions for matching EPUB revisions use deep links and may open Books. Turn off automatic position updates in settings if preferred.",
         ),
-        buttons: [t("只同步"), t("只阅读"), t("两者都用"), t("稍后")],
+        buttons: [t("Sync only"), t("Reader only"), t("Reader and sync"), t("Later")],
         cancelId: 3,
         defaultId: 2,
       });
@@ -484,7 +482,7 @@ app
     handle("library:load", () => shelf.load());
     handle("sources:add", async () => {
       const result = await dialog.showOpenDialog({
-        title: t("添加书库文件夹"),
+        title: t("Add library folder"),
         properties: ["openDirectory", "createDirectory"],
       });
       return result.canceled ? null : shelf.add(result.filePaths[0]);
@@ -493,7 +491,7 @@ app
     handle("sources:import", (id) => shelf.setImportSource(id));
     handle("sources:bridge", async (id) => {
       const source = shelf.list().find((s) => s.id === id);
-      if (!source) throw Error(t("未知文件夹"));
+      if (!source) throw Error(t("Unknown folder"));
       if (isMac) await validateCloudRoot(source.root);
       appleSync?.stop();
       await appleSync?.idle();
@@ -539,10 +537,10 @@ app
     handle("library:import", async (sourceId) => {
       const { BUILTIN, CALIBRE } = require("./formats.cjs");
       const result = await dialog.showOpenDialog(main, {
-        title: t("加入图书到云端书库"),
+        title: t("Add books to cloud library"),
         properties: ["openFile", "multiSelections"],
         filters: [
-          { name: t("电子书与文档"), extensions: [...BUILTIN, ...CALIBRE] },
+          { name: t("Ebooks and documents"), extensions: [...BUILTIN, ...CALIBRE] },
         ],
       });
       return result.canceled ? null : shelf.import(result.filePaths, sourceId);
@@ -555,7 +553,7 @@ app
     );
     handle("formats:pick", async () => {
       const result = await dialog.showOpenDialog(main, {
-        title: t("选择 Calibre ebook-convert 程序"),
+        title: t("Choose the Calibre ebook-convert executable"),
         properties: ["openFile"],
       });
       return result.canceled ? null : result.filePaths[0];
@@ -582,7 +580,7 @@ app
         (m) => m.id === id,
       );
       if (!model || !["source", "license"].includes(kind))
-        throw Error(t("未知模型页面"));
+        throw Error(t("Unknown model page"));
       return shell.openExternal(
         kind === "source" ? model.source : model.licenseUrl,
       );
@@ -599,7 +597,7 @@ app
         x + width > bounds.width + 1 ||
         y + height > bounds.height + 1
       )
-        throw Error(t("无效的阅读区域"));
+        throw Error(t("Invalid reading area"));
       return (
         await main.webContents.capturePage({
           x: Math.round(x),
@@ -619,18 +617,8 @@ app
         : url;
     });
     handle("book:save", (id, patch) => shelf.save(id, patch));
-    handle("locale:get", () => language(), true);
-    handle("locale:set", async (value) => {
-      if (value !== "zh" && value !== "en") throw Error(t("语言设置无效"));
-      await library.settings({ language: value });
-      updateApplicationMenu();
-      updateTray();
-      for (const window of BrowserWindow.getAllWindows())
-        window.webContents.send("locale:changed", value);
-      return value;
-    });
     handle("settings:save", (patch) => {
-      if (patch?.mac) throw Error(t("请使用 Mac 模式设置接口"));
+      if (patch?.mac) throw Error(t("Use the Mac mode settings API"));
       return library.settings(patch);
     });
     handle("speech:voices", () => speech.voices());
@@ -643,8 +631,8 @@ app
       const result = await dialog.showOpenDialog(main, {
         title:
           kind === "model"
-            ? t("选择 Piper ONNX 音色模型")
-            : t("选择 Piper 程序"),
+            ? t("Choose a Piper ONNX voice model")
+            : t("Choose the Piper executable"),
         properties: ["openFile"],
         ...(kind === "model"
           ? { filters: [{ name: "ONNX", extensions: ["onnx"] }] }

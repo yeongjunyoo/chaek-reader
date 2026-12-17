@@ -102,7 +102,7 @@ export function useNarration(options: {
       if (token !== generation.current) return;
       pause();
       latest.current.onError(
-        `朗读失败：${error instanceof Error ? error.message : String(error)}。可以切换到系统离线语音后重试。`,
+        `Narration failed: ${error instanceof Error ? error.message : String(error)}. Try switching to a system offline voice.`,
       );
     }
   };
@@ -129,7 +129,7 @@ export function useNarration(options: {
       first = await latest.current.engine()?.advance(first, 1);
     if (!first) {
       latest.current.onError(
-        "此处没有可朗读的文字。扫描版 PDF 需要先进行 OCR。",
+        "There is no readable text here. Scanned PDFs need OCR first.",
       );
       return;
     }
@@ -175,7 +175,7 @@ export function useNarration(options: {
     audio.onerror = () => {
       if (running.current && audio.getAttribute("src")) {
         pause();
-        latest.current.onError("音频无法播放，请重试或更换语音引擎");
+        latest.current.onError("Audio could not be played. Try again or choose another voice engine.");
       }
     };
     return () => {

@@ -1,193 +1,123 @@
 <div align="center">
 
-<img src="design/icon.svg" width="112" alt="Books+">
+<img src="design/icon.svg" width="112" alt="Chaek">
 
-# Books+
+# Chaek
 
-**Apple Books 里的书，在 Windows 上接着读。**
+**A calm, capable desktop reader for Windows and macOS.**
 
-Books+ 是一个仿照 Apple Books 手感的桌面阅读器。在 Mac 上，它把 Apple Books 里的书、进度和笔记同步到你的云盘；换到 Windows，打开同一个书架，从保存的位置继续。<br>
-读累了，就让它念给你听，字幕挂在桌面上。
+Chaek is an independent, English-language fork of [Books+](https://github.com/EveningStudy/books-plus). It combines a folder-based library, comfortable EPUB and PDF reading, bookmarks and notes, read-aloud voices, and floating desktop subtitles. An optional macOS companion bridge can exchange DRM-free books and reading data with Apple Books through an ordinary cloud-synced folder.
 
-[![Release](https://img.shields.io/github/v/release/EveningStudy/books-plus?include_prereleases&label=release&color=e87822)](https://github.com/EveningStudy/books-plus/releases)
+The interface is English-only. Its visual direction uses open cover shelves and list rows, flat separators, and a solid spruce-green accent—not card-based shelves, glassmorphism, or glow effects.
+
+[![Release](https://img.shields.io/github/v/release/yeongjunyoo/chaek-reader?include_prereleases&label=release&color=e87822)](https://github.com/yeongjunyoo/chaek-reader/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-262422)
 [![License](https://img.shields.io/badge/license-MIT-8c8986)](LICENSE)
 
-**简体中文** · [English](README.en.md)
-
-[下载](https://github.com/EveningStudy/books-plus/releases) · [使用说明](docs/GUIDE.md) · [常见问题](docs/GUIDE.md#常见问题) · [开发](docs/DEVELOPMENT.md)
+[Download](https://github.com/yeongjunyoo/chaek-reader/releases) · [User guide](docs/GUIDE.md) · [FAQ](docs/GUIDE.md#faq) · [Development](docs/DEVELOPMENT.md)
 
 <br>
 
-<img src="docs/assets/screenshots/library-grid.png" alt="Books+ 书库" width="880">
+<img src="docs/assets/screenshots/library-grid.png" alt="Chaek library" width="880">
 
 </div>
 
-<br>
+## Read your way
 
-## 🍎 和 Apple Books 接上
-
-你不用换掉 Apple Books。在 Mac 上照常用它读书，Books+ 安静地待在菜单栏里，把书和阅读记录同步到云盘。
-
-- **书**：Apple Books 里没有 DRM 的 EPUB 和 PDF，自动出现在 Books+ 的书架上。
-- **读到哪儿**：在 Mac 上保存的阅读位置，可以在 Windows 上继续。反过来也行，同一修订的 EPUB 可以把位置交回 Apple Books；有时会停在页首，需要手动核对。
-- **划线和笔记**：书签、高亮、笔记和「已读完」都会一起带过来。
-- **放心**：Books+ 只读 Apple Books 的数据，从不改它的数据库。在 Books+ 里删书，也不会删掉 Apple Books 里的原书。
+- **One shelf, many folders:** combine local folders and desktop-synced iCloud Drive, OneDrive, or Google Drive folders. No Chaek account or server is required.
+- **Flexible typography:** six themes; adjustable fonts, size, spacing, and brightness; single- or two-page layouts; paged or scrolling reading; optional page animations.
+- **Bookmarks, highlights, and notes:** annotate EPUB text, search within a book, and jump through its table of contents. PDFs support search and bookmarks, but not text highlights yet.
+- **More than EPUB:** open PDF, KEPUB, TXT, Markdown, HTML, FB2, CBZ, and CBT. With [Calibre](https://calibre-ebook.com/download) installed, convert MOBI, AZW3, DOCX, RTF, and other supported formats.
+- **Korean reading scenario:** Korean-language DRM-free EPUBs and text-based PDFs are supported test scenarios for the redesign. Actual rendering depends on each document's fonts, markup, and construction; complex or scanned PDFs may need different fonts or OCR and are not guaranteed to render perfectly.
 
 <table>
   <tr>
-    <td><img src="docs/assets/screenshots/mac-sync.png" alt="Mac 上的 Apple Books 同步设置"></td>
-    <td><img src="docs/assets/screenshots/reader-resume.png" alt="接着读"></td>
+    <td><img src="docs/assets/screenshots/reader-light.png" alt="Two-page reading"></td>
+    <td><img src="docs/assets/screenshots/reader-dark.png" alt="Dark reading theme"></td>
   </tr>
   <tr>
-    <td align="center"><sub>在 Mac 上打开 Apple Books 同步</sub></td>
-    <td align="center"><sub>换一台电脑，从刚才那一页接着读</sub></td>
+    <td align="center"><sub>Two-page reading</sub></td>
+    <td align="center"><sub>Dark theme</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/reader-themes.png" alt="Theme and typography settings"></td>
+    <td><img src="docs/assets/screenshots/reader-bookmarks.png" alt="Bookmarks and notes"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Themes and typography</sub></td>
+    <td align="center"><sub>Bookmarks and notes</sub></td>
   </tr>
 </table>
 
-<sub>从 Apple Books 商店买的书带 DRM，没法同步，自己导入的无 DRM EPUB 和 PDF 可以同步。PDF 的位置和笔记目前只能从 Apple Books 导出，不能写回去。细节见 [使用说明](docs/GUIDE.md#mac-与-apple-books)。</sub>
+## Listen with desktop subtitles
 
-## 🎧 听书，字幕就挂在桌面上
+Choose online Microsoft Edge voices, offline system voices, or downloadable local neural models such as ZipVoice, Pocket TTS, and Kitten. Local models run on the CPU and keep book text on your computer. Adjust speed, volume, sleep timer, and automatic page turns.
 
-不想盯着屏幕的时候，让 Books+ 念给你听。
-
-- **联网**：用微软 Edge 的语音，中文、英文、日语、粤语都有，开箱即用。
-- **离线**：用系统自带的语音，或者下载 ZipVoice、Pocket TTS、Kitten 这些本地神经语音模型。CPU 就能跑，不需要显卡，书的内容一个字也不会发出去。
-- **顺手**：可以调语速、设睡眠定时，页面跟着朗读自动翻。
-
-朗读时，字幕可以从阅读窗口里「飘」出来，变成一个透明、置顶的小窗口。你去写文档、看网页，它就安安静静地待在屏幕一角。用 Edge 语音时，正在读的词还会高亮。锁定后鼠标能直接点穿它，完全不挡事。
+Read-aloud subtitles can float in a transparent, always-on-top window while you use another app. Customize their appearance, lock the window to let clicks pass through, and control playback without returning to the reader.
 
 <p align="center">
-  <img src="docs/assets/screenshots/desktop-subtitles.png" alt="桌面字幕窗口" width="720">
+  <img src="docs/assets/screenshots/desktop-subtitles.png" alt="Chaek desktop subtitles" width="720">
 </p>
 
-<table>
-  <tr>
-    <td><img src="docs/assets/screenshots/settings-models.png" alt="本地语音模型"></td>
-    <td><img src="docs/assets/screenshots/settings-subtitles.png" alt="桌面字幕设置"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>挑一个喜欢的声音</sub></td>
-    <td align="center"><sub>字号、颜色、描边、行数都能调</sub></td>
-  </tr>
-</table>
+> [!NOTE]
+> Edge online voices send the current and next sentence to Microsoft's speech service. System voices and local models do not send book text to Chaek or a Chaek server.
 
-## 还有这些
+## Apple Books on macOS
 
-<table>
-<tr>
-<td width="50%" valign="top">
+Keep using Apple Books on your Mac. Chaek includes a companion bridge that reads Apple Books data and synchronizes supported content through a normal folder handled by your cloud provider's desktop client. It does **not** use a private Apple Books iCloud API or provide full iCloud synchronization.
 
-### ☁️ 书库就是一个文件夹
+- **Import and export:** DRM-free EPUBs and PDFs can move between Apple Books and the designated Chaek library folder.
+- **Reading positions:** positions export from Apple Books. For the same EPUB content revision, writing a position back is experimental and best-effort; Apple Books may align only to the start of a page and require confirmation.
+- **Annotations:** bookmarks, highlights, notes, and finished status export from Apple Books, but do not write back.
+- **PDF limitation:** PDF reading positions export from Apple Books, but PDF positions and annotations never write back.
+- **Unsupported content:** DRM-protected books, `.ibooks`, and audiobooks are not supported.
+- **Your data stays separate:** Chaek opens Apple Books databases read-only and never modifies them. Deleting a book in Chaek does not delete the original from Apple Books.
 
-不用注册账号，也没有服务器。可以同时添加 iCloud Drive、OneDrive、Google Drive 或本地文件夹，电子书和漫画合并在一个书架里。普通文件夹直接扫描原文件；只有指定的一个文件夹参与 Apple Books 同步。
+The macOS app may need Full Disk Access to read Apple Books data. See [Mac and Apple Books](docs/GUIDE.md#mac-and-apple-books) for setup and limitations.
 
-</td>
-<td width="50%" valign="top">
+## Sync through your own cloud folder
 
-### 🎨 舒服的排版
+Chaek reads and writes local files; your cloud provider's desktop client performs uploads and downloads. iCloud Drive, OneDrive, and Google Drive were tested upstream between Windows and macOS. Other providers that expose a locally synchronized folder should work similarly, but have not all been tested. Web-only storage is not enough.
 
-六个主题，字体、字号、行距随便调。单页或双页、分页或滚动都行，翻页可以选拟真卷页。
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🖍️ 书签、高亮和笔记
-
-选中文字就能标注，顺手写几句笔记。全文搜索和章节目录都在侧栏里。
-
-</td>
-<td valign="top">
-
-### 📖 不只是 EPUB
-
-PDF、TXT、Markdown、漫画都能直接打开。装上 Calibre 之后，MOBI、AZW3、DOCX 也没问题。
-
-</td>
-</tr>
-</table>
-
-## 看看长什么样
-
-<table>
-  <tr>
-    <td><img src="docs/assets/screenshots/reader-light.png" alt="双页阅读"></td>
-    <td><img src="docs/assets/screenshots/reader-dark.png" alt="深色主题"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>白天，双页</sub></td>
-    <td align="center"><sub>晚上，深色主题</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/assets/screenshots/reader-themes.png" alt="主题与排版设置"></td>
-    <td><img src="docs/assets/screenshots/reader-bookmarks.png" alt="书签与笔记"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>主题和排版</sub></td>
-    <td align="center"><sub>书签与笔记</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/assets/screenshots/mac-library.png" alt="Mac 版书库"></td>
-    <td><img src="docs/assets/screenshots/reader-pdf.png" alt="PDF 阅读"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Mac 版</sub></td>
-    <td align="center"><sub>PDF 保持原版面</sub></td>
-  </tr>
-</table>
-
-## 快速开始
-
-1. 到 [Releases](https://github.com/EveningStudy/books-plus/releases) 下载安装包。Windows 选 `BooksPlus-Setup-x.y.z-x64.exe`，Apple Silicon 的 Mac 选 `.dmg`。
-2. 打开 Books+，进入 **设置 → 书库**，添加本地或云盘文件夹。可以添加多个，在同一个书架查看，并按来源筛选。Apple Books 只与其中指定的一个文件夹同步。
-3. 点右下角的 **加入图书**，挑几本书，点封面开始读。
-
-详细步骤、同步设置和常见问题，都写在 [使用说明](docs/GUIDE.md) 里。
-
-## 支持的格式
-
-|                                                         | 格式                     |
-| ------------------------------------------------------- | ------------------------ |
-| 直接打开                                                | EPUB、KEPUB、PDF         |
-| 自动转换                                                | TXT、Markdown、HTML、FB2 |
-| 漫画                                                    | CBZ、CBT                 |
-| 装了 [Calibre](https://calibre-ebook.com/download) 之后 | MOBI、AZW3、DOCX、RTF 等 |
-
-有 DRM 加密的书打不开。扫描版 PDF 能看，但没有文字层，所以没法朗读。
-
-## 云盘
-
-只要云盘有桌面客户端，能把文件同步成本地文件夹，基本都能用。我们在 Windows 和 Mac 之间实际测过 **iCloud Drive、OneDrive 和 Google Drive**。Dropbox、坚果云、Syncthing 原理一样，但还没逐个测过。只有网页版的网盘用不了。
+Only the one folder designated for Apple Books participates in that integration. Other library folders remain ordinary reading libraries.
 
 <p align="center">
-  <img src="docs/assets/diagrams/sync-overview.svg" alt="Windows、云盘和 Mac 之间的同步关系" width="720">
+  <img src="docs/assets/diagrams/sync-overview.svg" alt="Chaek synchronization through a cloud folder" width="720">
 </p>
 
-## 隐私
+## Install
 
-- Books+ 没有服务器，也不需要账号。书和阅读记录只在你的电脑和你自己的云盘里。
-- 用 Edge 在线朗读时，正在读的句子会发给微软的语音服务。不想这样，可以换成系统语音或本地模型，它们完全离线。
-- Mac 版读取 Apple Books 的数据时只读，不会改动 Apple Books 的数据库。
+Download the current release from [Releases](https://github.com/yeongjunyoo/chaek-reader/releases):
 
-## 自己构建
+| Platform | File |
+| --- | --- |
+| Windows installer | `Chaek-Setup-x.y.z-x64.exe` |
+| Windows portable | `Chaek-x.y.z-x64.exe` |
+| macOS Apple Silicon | `Chaek-x.y.z-arm64.dmg` |
 
-需要 Node.js 24 以上，Mac 还需要 Xcode Command Line Tools。
+1. Open **Settings → Library** and add a local or cloud-synced folder.
+2. Add books with **Add books**, or use an existing compatible library.
+3. Select a cover to start reading. Progress and annotations save automatically.
+
+The Windows builds are currently unsigned, so SmartScreen may warn you. Fresh installations store application settings in `%APPDATA%\Chaek` on Windows and `~/Library/Application Support/Chaek` on macOS. The macOS build requires macOS 13 or later; see the [user guide](docs/GUIDE.md#install) for signing and update details.
+
+## Build from source
+
+Requires Node.js 24 or later and npm. macOS also requires Xcode Command Line Tools for the native Apple Books bridge.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打包、测试和书库格式等细节见 [开发文档](docs/DEVELOPMENT.md)。
+For packaging, tests, environment variables, and the interoperable library format, see [DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## 许可
+## Privacy
 
-Books+ 自己的代码使用 [MIT](LICENSE) 许可。用到的第三方库、语音模型和 Calibre 各有各的许可，列在 [THIRD_PARTY.md](THIRD_PARTY.md) 里。
+Chaek has no account system or application server. Books and reading history remain on your computers and in the cloud folder you choose. Cloud transfer is handled by your provider. Online Edge narration is the exception described above: the sentences being narrated are sent to Microsoft.
 
-本项目与 Apple、Microsoft 无关。截图里的书名、封面和正文都是专门做的示例。
+## License and attribution
 
-## 友链
+Chaek is released under the [MIT License](LICENSE), retaining the original **Copyright (c) 2026 EveningStudy** notice and adding the Chaek contributors. This project is an independent fork of [EveningStudy/books-plus](https://github.com/EveningStudy/books-plus); upstream history and attribution are preserved.
 
-[LINUX DO](https://linux.do)
+Third-party libraries, voice models, and Calibre retain their own licenses. See [THIRD_PARTY.md](THIRD_PARTY.md). Chaek is not affiliated with Apple or Microsoft. Book titles, covers, and text in the documentation screenshots are sample content created for the upstream project.

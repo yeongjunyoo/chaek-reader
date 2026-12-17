@@ -40,7 +40,7 @@ async function fixture() {
         Array.from(
           { length: 80 },
           (_, n) =>
-            `<p>Chapter ${i} paragraph ${n}. A synthetic book for testing cross device reading. We turn a page and continue the story, keeping the position and bookmarks safe. 中文阅读测试。</p>`,
+            `<p>Chapter ${i} paragraph ${n}. A synthetic book for testing cross device reading. We turn a page and continue the story, keeping the position and bookmarks safe. 한국어 읽기 테스트입니다.</p>`,
         ).join("") +
         "</body></html>",
     );
@@ -78,7 +78,7 @@ function pdf() {
 (async () => {
   await fs.mkdir(path.resolve(".qa"), { recursive: true });
   const base = await fs.mkdtemp(path.resolve(".qa/handoff-ui-")),
-    root = path.join(base, "CloudDrive 中文 Library"),
+    root = path.join(base, "CloudDrive 한국어 Library"),
     user = path.join(base, "reader");
   await atomicJson(path.join(user, "config.json"), {
     settings: {
@@ -92,7 +92,7 @@ function pdf() {
     ["PDF Fixture.pdf", pdf()],
     [
       "Text Fixture.txt",
-      "第一章\n\n用于测试的纯文本。\nThis is a synthetic plain text book.",
+      "첫째 장\n\n한국어 일반 텍스트 시험입니다.\nThis is a synthetic plain text book.",
     ],
     ["Markdown Fixture.md", "# Markdown sample\n\nA **synthetic** paragraph."],
     [
@@ -130,14 +130,14 @@ function pdf() {
       files.map(([n]) => path.join(base, n)),
     );
     console.log("importing");
-    await page.getByRole("button", { name: "加入图书", exact: false }).click();
+    await page.getByRole("button", { name: "Add books", exact: false }).click();
     await page.waitForFunction(
       () => document.querySelectorAll(".book-card").length === 5,
     );
     const data = await page.evaluate(() => window.reader.load());
     const id = data.books.find((b) => b.format === "epub").id;
     const card = (title) =>
-      page.getByRole("button", { name: "阅读 " + title, exact: true });
+      page.getByRole("button", { name: "Read " + title, exact: true });
     console.log("opening EPUB");
     await card("Handoff Fixture").click();
     await page.waitForSelector(".epub-container iframe");
@@ -160,10 +160,10 @@ function pdf() {
           .find((d) => d?.body);
         return doc.defaultView.getComputedStyle(doc.body).fontWeight;
       });
-    await page.getByRole("button", { name: "主题与设置", exact: true }).click();
+    await page.getByRole("button", { name: "Themes and settings", exact: true }).click();
     const theme = (name) =>
-      page.getByRole("button", { name: name + "主题", exact: true }).click();
-    await theme("粗体");
+      page.getByRole("button", { name: name + " theme", exact: true }).click();
+    await theme("Bold");
     await page.waitForFunction(() =>
       [...document.querySelectorAll(".epub-container iframe")].some(
         (f) =>
@@ -171,10 +171,10 @@ function pdf() {
           getComputedStyle(f.contentDocument.body).fontWeight === "600",
       ),
     );
-    await theme("安静");
+    await theme("Quiet");
     await page.waitForTimeout(400);
     assert.equal(await bodyWeight(), "400", "bold theme weight must reset");
-    await theme("原始");
+    await theme("Original");
     await page.locator(".popover-dismiss").click();
     results.push("switching away from the bold theme restores normal weight");
     await remote.load();
@@ -182,9 +182,9 @@ function pdf() {
       reading: { cfi: "epubcfi(/6/4[c2]!/4/2/1:0)", progress: 0.4 },
     });
     await page
-      .getByRole("button", { name: "接着读", exact: true })
+      .getByRole("button", { name: "Continue reading", exact: true })
       .waitFor({ timeout: 12000 });
-    await page.getByRole("button", { name: "接着读", exact: true }).click();
+    await page.getByRole("button", { name: "Continue reading", exact: true }).click();
     await page.waitForFunction(() =>
       [...document.querySelectorAll("iframe")].some((f) =>
         f.contentDocument?.body?.textContent.includes("CHAPTER_2_HANDOFF"),
@@ -210,9 +210,9 @@ function pdf() {
       0,
       "own saves must not show a remote handoff prompt",
     );
-    await page.getByRole("button", { name: "添加书签", exact: true }).click();
+    await page.getByRole("button", { name: "Add bookmark", exact: true }).click();
     await page.waitForTimeout(300);
-    await page.getByRole("button", { name: "图书", exact: true }).click();
+    await page.getByRole("button", { name: "Books", exact: true }).click();
     await page.waitForSelector(".library-header");
     await page.waitForTimeout(600);
     assert.equal(
@@ -236,15 +236,16 @@ function pdf() {
     results.push(
       "page turn, bookmark, close and fresh remote restore on reopening",
     );
-    await page.getByRole("button", { name: "图书", exact: true }).click();
+    await page.getByRole("button", { name: "Books", exact: true }).click();
     await card("PDF Fixture").click();
-    await page.waitForSelector('canvas[aria-label="PDF 第 1 页"]');
+    await page.waitForSelector('canvas[aria-label="PDF page 1"]');
+    await page.getByRole("button", { name: "Add bookmark", exact: true }).click();
     await page.keyboard.press("ArrowRight");
-    await page.waitForSelector('canvas[aria-label="PDF 第 2 页"]');
+    await page.waitForSelector('canvas[aria-label="PDF page 2"]');
     await page.waitForTimeout(1000);
     const pdfId = data.books.find((b) => b.format === "pdf").id;
     assert.equal((await own()).books[pdfId].reading.page, 2);
-    await page.getByRole("button", { name: "图书", exact: true }).click();
+    await page.getByRole("button", { name: "Books", exact: true }).click();
     for (const name of ["Text Fixture", "Markdown Fixture", "FB2 Fixture"]) {
       await card(name).click();
       await page.waitForSelector(".epub-container iframe");
@@ -254,7 +255,7 @@ function pdf() {
             (f.contentDocument?.body?.textContent || "").trim().length > 10,
         ),
       );
-      await page.getByRole("button", { name: "图书", exact: true }).click();
+      await page.getByRole("button", { name: "Books", exact: true }).click();
     }
     results.push("PDF turn/persistence and TXT, Markdown, FB2 real rendering");
     const epubCard = page
@@ -262,22 +263,22 @@ function pdf() {
       .filter({ has: card("Handoff Fixture") });
     await epubCard.locator("summary").click();
     await epubCard
-      .getByRole("button", { name: "删除图书…", exact: true })
+      .getByRole("button", { name: "Delete book…", exact: true })
       .click();
-    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
     assert.equal(await card("Handoff Fixture").count(), 1);
     await epubCard
-      .getByRole("button", { name: "删除图书…", exact: true })
+      .getByRole("button", { name: "Delete book…", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "移到最近删除", exact: true })
+      .getByRole("button", { name: "Move to Recently Deleted", exact: true })
       .click();
     await card("Handoff Fixture").waitFor({ state: "detached" });
     assert.equal((await remote.load()).trash[0].id, id);
-    await page.getByRole("button", { name: "最近删除", exact: true }).click();
+    await page.getByRole("button", { name: "Recently Deleted", exact: true }).click();
     await page.screenshot({ path: path.join(base, "trash.png") });
     await page.locator(".book-menu summary").click();
-    await page.getByRole("button", { name: "恢复图书", exact: true }).click();
+    await page.getByRole("button", { name: "Restore book", exact: true }).click();
     await page.waitForFunction(
       () => document.querySelectorAll(".book-card").length === 0,
     );
@@ -289,35 +290,35 @@ function pdf() {
     );
     await page
       .locator(".sidebar")
-      .getByRole("button", { name: /^全部图书/ })
+      .getByRole("button", { name: /^All Books/ })
       .click();
     await card("Handoff Fixture").waitFor();
     results.push(
       "delete confirmation/cancel, remote tombstone, trash and restore with marks",
     );
-    await page.getByRole("button", { name: "设置", exact: true }).click();
-    await page.getByRole("button", { name: "软件更新", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Updates", exact: true }).click();
     assert.equal(
       await page
-        .getByRole("heading", { name: "桌面字幕", exact: true })
+        .getByRole("heading", { name: "Desktop Subtitles", exact: true })
         .count(),
       0,
     );
-    await page.getByRole("button", { name: "桌面字幕", exact: true }).click();
+    await page.getByRole("button", { name: "Desktop Subtitles", exact: true }).click();
     await page
-      .getByRole("heading", { name: "桌面字幕", exact: true })
+      .getByRole("heading", { name: "Desktop Subtitles", exact: true })
       .waitFor();
     assert.equal(await page.locator(".update-settings").count(), 0);
-    await page.getByRole("button", { name: "软件更新", exact: true }).click();
-    await page.getByRole("button", { name: "检查更新", exact: true }).click();
+    await page.getByRole("button", { name: "Updates", exact: true }).click();
+    await page.getByRole("button", { name: "Check for updates", exact: true }).click();
     await page
-      .getByText(/当前已是最新版本|更新失败，可重试/)
+      .getByText(/You’re up to date|Update failed\. You can retry\./)
       .waitFor({ timeout: 25000 });
     await page.screenshot({ path: path.join(base, "updates.png") });
     results.push(
       "update settings renders and live release check finishes without runtime errors",
     );
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+    await page.getByRole("button", { name: "Close settings", exact: true }).click();
     await page.screenshot({ path: path.join(base, "library.png") });
     assert.deepEqual(errors, []);
     console.log(

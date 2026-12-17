@@ -48,16 +48,19 @@ export const themes: Record<
   ThemeName,
   { name: string; bg: string; fg: string; font?: string }
 > = {
-  original: { name: "原始", bg: "#ffffff", fg: "#292723" },
-  quiet: { name: "安静", bg: "#faf6ee", fg: "#403a32" },
-  paper: { name: "纸张", bg: "#f3e8d0", fg: "#493d2a" },
-  bold: { name: "粗体", bg: "#fffdf6", fg: "#171717" },
-  calm: { name: "平静", bg: "#e0e1df", fg: "#303333" },
-  focus: { name: "专注", bg: "#171818", fg: "#d9d7d3" },
+  original: { name: "Original", bg: "#ffffff", fg: "#292723" },
+  quiet: { name: "Quiet", bg: "#faf6ee", fg: "#403a32" },
+  paper: { name: "Paper", bg: "#f3e8d0", fg: "#493d2a" },
+  bold: { name: "Bold", bg: "#fffdf6", fg: "#171717" },
+  calm: { name: "Calm", bg: "#e0e1df", fg: "#303333" },
+  focus: { name: "Focus", bg: "#171818", fg: "#d9d7d3" },
 };
 export const fontFamilies: Record<string, string> = {
-  serif: '"Noto Serif CJK SC", "Songti SC", "SimSun", Georgia, serif',
-  sans: '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-  georgia: 'Georgia, "Songti SC", "SimSun", serif',
-  kai: '"Kaiti SC", "KaiTi", serif',
+  serif:
+    '"Noto Serif CJK SC", "Noto Serif CJK KR", "Songti SC", "Nanum Myeongjo", "Batang", "SimSun", Georgia, serif',
+  sans:
+    '"PingFang SC", "Apple SD Gothic Neo", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif',
+  georgia:
+    'Georgia, "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", "Songti SC", "SimSun", serif',
+  kai: '"Kaiti SC", "KaiTi", "Nanum Myeongjo", "Batang", serif',
 };

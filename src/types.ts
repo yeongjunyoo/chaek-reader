@@ -41,7 +41,6 @@ export type SubtitleSettings = {
   alwaysOnTop: boolean;
 };
 export type AppSettings = {
-  language?: "zh" | "en";
   updates?: { autoCheck?: boolean; autoDownload?: boolean };
   mac?: MacSettings;
   reading?: ReadSettings;
@@ -247,9 +246,6 @@ export type MacStatus = {
   pending: number;
 };
 export interface ReaderAPI {
-  getLocale(): Promise<"zh" | "en">;
-  setLocale(language: "zh" | "en"): Promise<"zh" | "en">;
-  onLocaleChange(fn: (language: "zh" | "en") => void): () => void;
   updateStatus(): Promise<UpdateStatus>;
   checkUpdates(): Promise<UpdateStatus>;
   downloadUpdate(): Promise<UpdateStatus>;

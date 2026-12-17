@@ -1,5 +1,4 @@
-import { t, tm, useLocale } from "../i18n";
-import { LanguageSwitcher } from "./LanguageSwitcher";
+import { t, tm } from "../i18n";
 import {
   memo,
   useDeferredValue,
@@ -48,7 +47,6 @@ function pump() {
   }
 }
 function Cover({ book }: { book: BookItem }) {
-  useLocale();
   const [url, setUrl] = useState(coverCache.get(book.coverKey));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -93,13 +91,13 @@ function Cover({ book }: { book: BookItem }) {
           <small>{book.format.toUpperCase()}</small>
           <strong>{book.title}</strong>
           <span>
-            {book.author === "未知作者" ? t("未知作者") : book.author}
+            {book.author === "Unknown author" ? t("Unknown author") : book.author}
           </span>
         </div>
       )}
       <span className="spine" />
       {!book.valid ? (
-        <span className="unvalidated">{t("未验证备份")}</span>
+        <span className="unvalidated">{t("Unverified backup")}</span>
       ) : null}
     </div>
   );
@@ -117,7 +115,6 @@ const BookCard = memo(function BookCard({
   onStorage: (id: string, action: "offline" | "release") => void;
   onDelete: (book: BookItem) => void;
 }) {
-  useLocale();
   const progress = Math.round(
     (book.state.reading?.progress ?? book.appleProgress) * 100,
   );
@@ -127,7 +124,7 @@ const BookCard = memo(function BookCard({
       <button
         className="open-book"
         onClick={() => onOpen(book)}
-        aria-label={t("阅读 {0}", [book.title])}
+        aria-label={t("Read {0}", [book.title])}
         disabled={!book.valid || deleted}
       >
         <Cover book={book} />
@@ -141,34 +138,34 @@ const BookCard = memo(function BookCard({
         >
           {book.title}
         </button>
-        <p>{book.author === "未知作者" ? t("未知作者") : book.author}</p>
+        <p>{book.author === "Unknown author" ? t("Unknown author") : book.author}</p>
         <span
           className={"book-storage " + book.storage.state}
           title={
             book.storage.supported
-              ? t("由云盘客户端管理正文下载")
-              : t("此云盘未提供按需释放接口")
+              ? t("Downloads are managed by your cloud client")
+              : t("This provider does not support removing local downloads here")
           }
         >
           <Cloud size={11} />
           {book.storage.offline
-            ? t("保留离线")
+            ? t("Keep offline")
             : book.storage.state === "cloud"
-              ? t("云端")
+              ? t("In cloud")
               : book.storage.state === "downloaded"
-                ? t("已下载")
+                ? t("Downloaded")
                 : book.storage.state === "local"
-                  ? t("本地文件")
+                  ? t("Local file")
                   : book.storage.state === "missing"
-                    ? t("等待云盘同步")
-                    : t("状态待确认")}
+                    ? t("Waiting for cloud sync")
+                    : t("Status unknown")}
         </span>
         <div
           className="book-progress"
           title={
             book.state.reading
-              ? t("阅读器进度")
-              : t("从 Apple Books 导入的进度")
+              ? t("Chaek reading progress")
+              : t("Progress imported from Apple Books")
           }
         >
           <span>
@@ -180,19 +177,19 @@ const BookCard = memo(function BookCard({
         </div>
       </div>
       <details className="book-menu">
-        <summary aria-label={t("{0} 的更多选项", [book.title])}>
+        <summary aria-label={t("More options for {0}", [book.title])}>
           <MoreHorizontal size={18} />
         </summary>
         <div>
           {deleted ? (
-            <button onClick={() => onDelete(book)}>{t("恢复图书")}</button>
+            <button onClick={() => onDelete(book)}>{t("Restore book")}</button>
           ) : (
             <>
               <button
                 onClick={() => onStorage(book.id, "offline")}
                 disabled={!book.valid}
               >
-                {book.storage.offline ? t("取消保留离线") : t("下载并保留离线")}
+                {book.storage.offline ? t("Stop keeping offline") : t("Download and keep offline")}
               </button>
               <button
                 onClick={() => onStorage(book.id, "release")}
@@ -202,7 +199,7 @@ const BookCard = memo(function BookCard({
                   book.storage.state === "cloud"
                 }
               >
-                {t("释放本地空间")}
+                {t("Free up local space")}
               </button>
               <button
                 onClick={() =>
@@ -210,23 +207,23 @@ const BookCard = memo(function BookCard({
                 }
               >
                 {book.state.status?.favorite
-                  ? t("移出我的收藏")
-                  : t("加入我的收藏")}
+                  ? t("Remove from Favorites")
+                  : t("Add to Favorites")}
               </button>
               <button
                 onClick={() =>
                   onStatus(book.id, { want: !book.state.status?.want })
                 }
               >
-                {book.state.status?.want ? t("移出想读") : t("加入想读")}
+                {book.state.status?.want ? t("Remove from Want to Read") : t("Add to Want to Read")}
               </button>
               <button
                 onClick={() => onStatus(book.id, { finished: !book.finished })}
               >
-                {book.finished ? t("标记为未读完") : t("标记为已读完")}
+                {book.finished ? t("Mark as unfinished") : t("Mark as finished")}
               </button>
               <button className="danger-text" onClick={() => onDelete(book)}>
-                {t("删除图书…")}
+                {t("Delete book…")}
               </button>
             </>
           )}
@@ -236,13 +233,13 @@ const BookCard = memo(function BookCard({
   );
 });
 const nav = [
-  ["recent", "最近阅读", Clock3],
-  ["want", "想读", Bookmark],
-  ["all", "全部图书", LibraryBig],
-  ["finished", "已读完", CircleCheck],
+  ["recent", "Recent", Clock3],
+  ["want", "Want to Read", Bookmark],
+  ["all", "All Books", LibraryBig],
+  ["finished", "Finished", CircleCheck],
   ["pdf", "PDF", FileText],
-  ["favorites", "我的收藏", Star],
-  ["trash", "最近删除", Trash2],
+  ["favorites", "Favorites", Star],
+  ["trash", "Recently Deleted", Trash2],
 ] as const;
 export function Library({
   data,
@@ -269,7 +266,6 @@ export function Library({
   onStorage: (id: string, action: "offline" | "release") => void;
   onDelete: (id: string, deleted: boolean) => Promise<void>;
 }) {
-  const locale = useLocale();
   const [deleting, setDeleting] = useState<BookItem | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const handleDelete = (book: BookItem) => {
@@ -290,13 +286,13 @@ export function Library({
       [...new Set(data.books.flatMap((b) => b.collections))].filter(
         (c) =>
           ![
-            "书库",
-            "图书",
-            "已下载",
-            "已读完",
-            "想读",
-            "我的试读版",
-            "有声书",
+            "Library",
+            "Books",
+            "Downloaded",
+            "Finished",
+            "Want to Read",
+            "My Samples",
+            "Audiobooks",
             "PDF",
           ].includes(c),
       ),
@@ -312,7 +308,7 @@ export function Library({
         if (tab === "recent")
           return !!b.state.reading || (b.appleProgress > 0 && !b.finished);
         if (tab === "want")
-          return b.state.status?.want || b.collections.includes("想读");
+          return b.state.status?.want || b.collections.includes("Want to Read");
         if (tab === "finished") return b.finished;
         if (tab === "pdf") return b.format === "pdf";
         if (tab === "favorites") return b.state.status?.favorite;
@@ -322,9 +318,9 @@ export function Library({
       })
       .sort((a, b) =>
         sort === "title"
-          ? a.title.localeCompare(b.title, locale === "en" ? "en" : "zh-CN")
+          ? a.title.localeCompare(b.title, "en")
           : sort === "author"
-            ? a.author.localeCompare(b.author, locale === "en" ? "en" : "zh-CN")
+            ? a.author.localeCompare(b.author, "en")
             : sort === "progress"
               ? (b.state.reading?.progress ?? b.appleProgress) -
                 (a.state.reading?.progress ?? a.appleProgress)
@@ -336,12 +332,11 @@ export function Library({
     tab,
     deferredQuery,
     sort,
-    locale,
     selectedSource,
   ]);
   const title = tab.startsWith("collection:")
     ? tab.slice(11)
-    : nav.find((n) => n[0] === tab)?.[1] || t("全部图书");
+    : nav.find((n) => n[0] === tab)?.[1] || t("All Books");
   return (
     <div className="library-layout">
       <aside className="sidebar">
@@ -349,7 +344,7 @@ export function Library({
           <div>
             <BookOpen size={26} />
           </div>
-          <strong>Books+</strong>
+          <strong>Chaek</strong>
         </div>
         <nav>
           {nav.map(([id, label, Icon]) => (
@@ -366,7 +361,7 @@ export function Library({
         </nav>
         {collections.length ? (
           <div className="collections">
-            <h3>{t("我的精选集")}</h3>
+            <h3>{t("My Collections")}</h3>
             {collections.map((c) => (
               <button
                 className={tab === "collection:" + c ? "selected" : ""}
@@ -383,11 +378,11 @@ export function Library({
           <div className="cloud-status">
             <Cloud size={20} />
             <div>
-              <span>{t("云端书库")}</span>
+              <span>{t("Cloud Library")}</span>
               <small title={tm(sync)}>{tm(sync)}</small>
             </div>
             <IconButton
-              label={t("刷新书库")}
+              label={t("Refresh library")}
               disabled={busy}
               onClick={onRefresh}
             >
@@ -396,9 +391,8 @@ export function Library({
           </div>
           <button onClick={onSettings}>
             <Settings />
-            <span>{t("设置")}</span>
+            <span>{t("Settings")}</span>
           </button>
-          <LanguageSwitcher />
         </div>
       </aside>
       <main className="library-main">
@@ -407,8 +401,8 @@ export function Library({
             <h1>{tab.startsWith("collection:") ? title : t(title)}</h1>
             <p>
               {deferredQuery
-                ? t("找到 {0} 本图书", [books.length])
-                : t("共 {0} 本图书", [books.length])}
+                ? t("Found {0} books", [books.length])
+                : t("{0} books", [books.length])}
             </p>
           </div>
           <label className="search-field">
@@ -416,11 +410,11 @@ export function Library({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("搜索图书或作者")}
-              aria-label={t("搜索图书或作者")}
+              placeholder={t("Search books or authors")}
+              aria-label={t("Search books or authors")}
             />
             {query ? (
-              <button onClick={() => setQuery("")} aria-label={t("清除搜索")}>
+              <button onClick={() => setQuery("")} aria-label={t("Clear search")}>
                 ×
               </button>
             ) : null}
@@ -430,11 +424,11 @@ export function Library({
           <div className="source-filter">
             {data.sources?.length ? (
               <select
-                aria-label={t("书库来源")}
+                aria-label={t("Library source")}
                 value={selectedSource}
                 onChange={(e) => setSourceFilter(e.target.value)}
               >
-                <option value="">{t("所有文件夹")}</option>
+                <option value="">{t("All folders")}</option>
                 {data.sources.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -442,26 +436,26 @@ export function Library({
                 ))}
               </select>
             ) : null}
-            {tab === "recent" ? <span>{t("接着上次的地方读下去")}</span> : null}
+            {tab === "recent" ? <span>{t("Pick up where you left off")}</span> : null}
           </div>
           <div>
             <ArrowDownWideNarrow size={15} />
             <select
               value={sort}
-              aria-label={t("图书排序")}
+              aria-label={t("Sort books")}
               onChange={(e) => {
                 setSort(e.target.value);
                 window.reader?.saveSettings({ sort: e.target.value });
               }}
             >
-              <option value="recent">{t("最近阅读")}</option>
-              <option value="title">{t("书名")}</option>
-              <option value="author">{t("作者")}</option>
-              <option value="progress">{t("阅读进度")}</option>
+              <option value="recent">{t("Recent")}</option>
+              <option value="title">{t("Title")}</option>
+              <option value="author">{t("Author")}</option>
+              <option value="progress">{t("Reading progress")}</option>
             </select>
             <div className="segmented">
               <IconButton
-                label={t("网格视图")}
+                label={t("Grid view")}
                 active={view === "grid"}
                 onClick={() => {
                   setView("grid");
@@ -471,7 +465,7 @@ export function Library({
                 <LayoutGrid size={17} />
               </IconButton>
               <IconButton
-                label={t("列表视图")}
+                label={t("List view")}
                 active={view === "list"}
                 onClick={() => {
                   setView("list");
@@ -499,15 +493,15 @@ export function Library({
         ) : (
           <div className="empty-state">
             <BookOpen size={44} />
-            <h2>{query ? t("没有找到这本书") : t("这里还没有图书")}</h2>
+            <h2>{query ? t("No books found") : t("No books here yet")}</h2>
             <p>
               {query
-                ? t("试试其他书名或作者。")
+                ? t("Try another title or author.")
                 : tab === "want"
-                  ? t("在图书的更多选项中，将它加入想读。")
+                  ? t("Use a book’s menu to add it to Want to Read.")
                   : tab === "favorites"
-                    ? t("在图书的更多选项中，将它加入收藏。")
-                    : t("换一个分类看看。")}
+                    ? t("Use a book’s menu to add it to Favorites.")
+                    : t("Try another category.")}
             </p>
             <button
               onClick={() => {
@@ -516,13 +510,13 @@ export function Library({
                 setSourceFilter("");
               }}
             >
-              {t("查看全部图书")}
+              {t("View all books")}
             </button>
           </div>
         )}
         <footer className="library-footer">
           <span>
-            {t("{0} 本未验证备份保留在书库中", [
+            {t("{0} unverified backups kept in the library", [
               data.books.filter((b) => !b.valid).length,
             ])}
           </span>
@@ -531,27 +525,27 @@ export function Library({
             disabled={busy}
           >
             <Plus size={14} />
-            {t("加入图书")}
+            {t("Add books")}
           </button>
         </footer>
       </main>
       {deleting ? (
         <Dialog
-          title={t("删除图书")}
+          title={t("Delete book")}
           onClose={() => {
             if (!deletingBusy) setDeleting(null);
           }}
         >
           <div className="delete-confirm">
-            <p>{t("将《{0}》移到最近删除？", [deleting.title])}</p>
+            <p>{t("Move “{0}” to Recently Deleted?", [deleting.title])}</p>
             <p className="help">
               {t(
-                "此操作会同步到连接此书库的新版 Books+。原文件、阅读进度和批注保留，可在最近删除中恢复。不会删除 Apple Books（含 iPhone）里的原书。",
+                "This syncs to newer Chaek clients connected to this library. The original file, reading progress and annotations are kept and can be restored from Recently Deleted. Originals in Apple Books, including on iPhone, are not deleted.",
               )}
             </p>
             <div className="dialog-actions">
               <button disabled={deletingBusy} onClick={() => setDeleting(null)}>
-                {t("取消")}
+                {t("Cancel")}
               </button>
               <button
                 className="danger-button"
@@ -566,7 +560,7 @@ export function Library({
                   }
                 }}
               >
-                {deletingBusy ? t("正在删除…") : t("移到最近删除")}
+                {deletingBusy ? t("Deleting…") : t("Move to Recently Deleted")}
               </button>
             </div>
           </div>

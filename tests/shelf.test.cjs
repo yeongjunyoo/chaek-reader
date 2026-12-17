@@ -59,9 +59,9 @@ test("plain folders join the shelf without reading or copying book bodies; overl
   assert.equal(data.root, root);
   assert.deepEqual(data.books.map((b) => b.title).sort(), ["Readme", "Story"]);
   assert.ok(!(await fs.stat(path.join(folder, "content")).catch(() => false)));
-  await assert.rejects(shelf.add(folder), /重叠/);
-  await assert.rejects(shelf.add(path.join(folder, "Volume 2")), /重叠/);
-  await assert.rejects(shelf.add(path.dirname(folder)), /重叠/);
+  await assert.rejects(shelf.add(folder), /overlap/i);
+  await assert.rejects(shelf.add(path.join(folder, "Volume 2")), /overlap/i);
+  await assert.rejects(shelf.add(path.dirname(folder)), /overlap/i);
 });
 test("matching book IDs in separate catalogs retain isolated progress, deletion and legacy state", async (t) => {
   const { root, folder, primary, shelf } = await fixture(t);
@@ -156,7 +156,7 @@ test("loose folder replicas share progress and tombstones; remove/re-add and res
   value = await (await new Shelf(restarted).init()).load();
   assert.equal(value.books[0].state.reading.progress, 0.42);
   assert.equal(value.books[0].state.marks.mark.text, "unchanged");
-  await assert.rejects(shelf.add(mirror), /同一书库/);
+  await assert.rejects(shelf.add(mirror), /already been added/i);
 });
 test("switching the single Apple bridge keeps the old folder and routes imports to the chosen destination", async (t) => {
   const { base, root, folder, primary, shelf } = await fixture(t);
@@ -165,7 +165,7 @@ test("switching the single Apple bridge keeps the old folder and routes imports 
     target = initial.sources.find((s) => !s.appleBooks);
   await assert.rejects(
     shelf.remove(initial.sources.find((s) => s.appleBooks).id),
-    /先为 Apple Books/,
+    /Apple Books/,
   );
   await shelf.save(initial.books[0].id, { reading: { progress: 0.51 } });
   let data = await shelf.setBridge(target.id);
@@ -223,8 +223,8 @@ test("folder changes reject active readers and roll back failed configuration wr
   const book = data.books[0],
     target = data.sources.find((s) => !s.appleBooks);
   await shelf.read(book.id);
-  await assert.rejects(shelf.remove(target.id), /先返回书库/);
-  await assert.rejects(shelf.setBridge(target.id), /先返回书库/);
+  await assert.rejects(shelf.remove(target.id), /Return to the library/i);
+  await assert.rejects(shelf.setBridge(target.id), /Return to the library/i);
   shelf.closed(book.id);
   const original = shelf.persist;
   shelf.persist = async () => {

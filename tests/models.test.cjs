@@ -79,7 +79,7 @@ test("legacy models appear only while installed and cannot be downloaded again",
       (await models.list()).find((m) => m.id === "kokoro-int8").installed,
       true,
     );
-    await assert.rejects(models.install("kokoro-int8"), /旧模型/);
+    await assert.rejects(models.install("kokoro-int8"), /legacy model/i);
     await models.remove("kokoro-int8");
     assert.ok(!(await models.list()).some((m) => m.id === "kokoro-int8"));
   }));

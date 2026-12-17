@@ -1,498 +1,384 @@
-# Books+ 使用说明
+# Chaek User Guide
 
-**简体中文** · [English](GUIDE.en.md) · [返回首页](../README.md)
+[Back to README](../README.md) · [Development](DEVELOPMENT.md)
 
-这份说明从安装讲到同步、朗读和常见问题。想找什么，直接看目录跳过去就好。
+This guide covers installation, libraries, reading, cloud-folder synchronization, Apple Books integration, read-aloud, updates, and troubleshooting.
 
-- [安装](#安装)
-- [第一次使用](#第一次使用)
-- [整理书库](#整理书库)
-- [阅读](#阅读)
-- [在两台电脑之间同步](#在两台电脑之间同步)
-- [Mac 与 Apple Books](#mac-与-apple-books)
-- [朗读](#朗读)
-- [桌面字幕](#桌面字幕)
-- [删除与恢复](#删除与恢复)
-- [离线阅读与本地空间](#离线阅读与本地空间)
-- [更新](#更新)
-- [快捷键](#快捷键)
-- [格式说明](#格式说明)
-- [常见问题](#常见问题)
+- [Install](#install)
+- [First steps](#first-steps)
+- [Organize your library](#organize-your-library)
+- [Read](#read)
+- [Sync between computers](#sync-between-computers)
+- [Mac and Apple Books](#mac-and-apple-books)
+- [Read aloud](#read-aloud)
+- [Desktop subtitles](#desktop-subtitles)
+- [Delete and restore books](#delete-and-restore-books)
+- [Offline reading and disk space](#offline-reading-and-disk-space)
+- [Updates](#updates)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Formats](#formats)
+- [FAQ](#faq)
 
-## 安装
+## Install
 
-在 [Releases](https://github.com/EveningStudy/books-plus/releases) 页面下载对应的文件：
+Download a release from [yeongjunyoo/chaek-reader](https://github.com/yeongjunyoo/chaek-reader/releases):
 
-| 系统                   | 下载哪个                         | 说明                                     |
-| ---------------------- | -------------------------------- | ---------------------------------------- |
-| Windows（推荐）        | `BooksPlus-Setup-x.y.z-x64.exe`  | 安装版，可以在应用里直接更新             |
-| Windows 便携版         | `BooksPlus-x.y.z-x64.exe`        | 不用安装，双击就能运行                   |
-| Mac（Apple Silicon）   | `BooksPlus-x.y.z-arm64.dmg`      | 打开后把 Books+ 拖进「应用程序」         |
+| System | File | Notes |
+| --- | --- | --- |
+| Windows | `Chaek-Setup-x.y.z-x64.exe` | Installer with in-app updates |
+| Windows portable | `Chaek-x.y.z-x64.exe` | Runs without installation |
+| macOS Apple Silicon | `Chaek-x.y.z-arm64.dmg` | Open the DMG and drag Chaek to Applications |
 
-装好的 Books+ 不需要额外安装 Node.js、Python 之类的东西。Mac 版需要 macOS 13 或更高版本。
+Release installations do not require Node.js, Python, or Calibre. Calibre is optional and only needed for additional conversion formats. macOS 13 or later is required.
 
 > [!WARNING]
-> 现在的安装包还没有正式签名。Windows 可能会弹出 SmartScreen 提示，Mac 第一次打开时也可能被系统拦一下。
+> Windows binaries are currently unsigned, so SmartScreen may display a warning. macOS builds use local ad-hoc signing and are not notarized; macOS may block the first launch. Do not describe either build as fully signed or notarized.
 
-**Windows**：运行安装程序，一路下一步即可。便携版虽然不用安装，但设置还是存在系统用户目录里（`%APPDATA%\icloud-books-reader`），不会跟着 exe 文件走。
+**Windows:** run the installer, or launch the portable executable directly. Portable mode does not make settings portable: fresh installations store them in `%APPDATA%\Chaek`, not beside the executable.
 
-**Mac**：打开 DMG，把 Books+ 拖进「应用程序」，再从「应用程序」里启动。第一次启动时会问你怎么用，只想读书的话选 **只阅读** 就行，其他两个选项见 [Mac 与 Apple Books](#mac-与-apple-books)。
+**macOS:** drag Chaek into **Applications** and launch it there. On first launch, choose **Reader only** if you do not want Apple Books integration. The other modes are described under [Mac and Apple Books](#mac-and-apple-books).
 
-![Mac 版书库](assets/screenshots/mac-library.png)
+![The macOS library](assets/screenshots/mac-library.png)
 
-## 第一次使用
+## First steps
 
-书库左下角、阅读器右上角的 **中文 / EN** 可以切换界面语言，应用会记住你的选择。
+Chaek's interface is English-only.
 
-### 选一个书库
+### Choose a library
 
-书库就是一个文件夹，Books+ 会把书和阅读记录都放在里面。
+A library is an ordinary folder containing books and reading data.
 
-1. 点左下角的 **设置**，进入 **书库**，点 **添加文件夹…**。
-2. 可以添加多个本地或云盘目录。普通文件夹会扫描支持的格式和子文件夹，原书留在原处；已有的 Books+ 书库也可以直接添加。
-3. 所有目录合并显示在书架上，用 **书库来源 → 所有文件夹** 切换为全部或指定来源。漫画 CBZ / CBT 可以放在独立目录中。
-4. **Apple Books 同步文件夹** 只选一个，其他文件夹不会导入 Apple Books。Mac 的同步模式与权限仍在 **Mac 同步** 页管理。
-5. **加入图书的默认位置** 决定新增图书复制到哪里；在书架筛选某个文件夹时，「加入图书」会使用该目录。
+1. Open **Settings → Library → Add folder…**.
+2. Add one or more local or cloud-synced folders. Plain folders are scanned recursively for supported formats without moving their original files. Existing compatible libraries can also be added.
+3. Use **Library source → All folders** to combine sources or filter the shelf to one folder. CBZ and CBT comics may live in a separate folder.
+4. Select only one **Apple Books sync folder**. Other folders do not participate in Apple Books integration. Sync mode and permissions remain under **Mac Sync**.
+5. Choose the **Default destination for added books**. When the shelf is filtered to a folder, new imports use that folder.
 
-移除文件夹只影响当前设备的书架，不删除原书、进度或批注，重新添加即可恢复。当前 Apple Books 同步目录需要先换成另一个目录才能移除。
+Removing a folder only removes that source from the current device. It does not delete books, progress, or annotations; add the folder again to restore its shelf entries. Select a different Apple Books sync folder before removing the current one.
 
-普通文件夹会写入 `.booksplus-folder.json` 身份文件，以及 `reader-state/` 阅读记录，因此需要写入权限；两台电脑应选同一个已经同步好的文件夹，连同这些文件一起同步。重命名或移动原书会改变其路径身份，建议保持原路径。
+Plain folders need write access for their `.booksplus-folder.json` identity file and `reader-state/` records. These compatibility names are intentional. On another computer, add the same folder after those files have synchronized. Keep relative book paths stable: moving or renaming an original changes its path-based identity.
 
-![多文件夹书库设置](assets/screenshots/library-folders.png)
+![Multiple library folders](assets/screenshots/library-folders.png)
 
-### 加入图书
+### Add books
 
-关掉设置，点书库右下角的 **加入图书**，可以一次选很多本。导入时 Books+ 会把书复制一份到书库里，原文件不动。同一本书导入两次，会变成两个独立的条目。
+Select **Add books** in the library and choose one or more files. Chaek copies imported books into the selected library and leaves the source files unchanged. Importing the same book twice creates two independent entries. Select a cover to begin reading.
 
-导入完，点封面就能开始读。
+![The library after importing books](assets/screenshots/library-grid.png)
 
-![导入后的书库](assets/screenshots/library-grid.png)
+## Organize your library
 
-## 整理书库
+The sidebar provides **Recent**, **Want to read**, **All books**, **Finished**, **PDF**, **Favorites**, and **Recently deleted**. Existing collections appear under **My collections**.
 
-左边栏可以切换 **最近阅读、想读、全部图书、已读完、PDF、我的收藏、最近删除**。书籍已有的分类会出现在下面的「我的精选集」里。
-
-右上角可以搜索书名或作者，也可以换排序方式（最近阅读、标题、作者、进度），或者在网格和列表之间切换。
+Search by title or author, sort by recent activity, title, author, or progress, and switch between the open cover shelf and list rows. Hover over a book and open **…** to favorite it, add it to Want to read, mark it finished, keep it offline, or delete it.
 
 <table>
   <tr>
-    <td><img src="assets/screenshots/library-list.png" alt="列表视图"></td>
-    <td><img src="assets/screenshots/library-search.png" alt="按作者搜索"></td>
+    <td><img src="assets/screenshots/library-list.png" alt="Library list view"></td>
+    <td><img src="assets/screenshots/library-search.png" alt="Searching the library"></td>
   </tr>
   <tr>
-    <td align="center"><sub>列表视图</sub></td>
-    <td align="center"><sub>按作者搜索</sub></td>
+    <td align="center"><sub>List view</sub></td>
+    <td align="center"><sub>Search by title or author</sub></td>
   </tr>
 </table>
 
-鼠标移到某本书上，点 **…** 打开菜单，可以收藏、加入想读、标记读完、下载离线或者删除。
+## Read
 
-![图书菜单](assets/screenshots/book-menu.png)
+Open a cover to enter the reader. Turn pages with **← →** or **PageUp / PageDown**, drag the progress bar to jump, and select **Books** to return to the library. Your position saves automatically.
 
-## 阅读
+### Typography and layout
 
-点封面打开书。用 **← →** 或 **PageUp / PageDown** 翻页，拖底部的进度条可以快速跳转，点左上角 **图书** 回到书库。读到哪里会自动记住。
-
-![双页阅读](assets/screenshots/reader-light.png)
-
-### 调整排版
-
-点工具栏右边的 **Aa**，可以换主题、字体、字号、行距、字距、段距和亮度，也能切换单页 / 双页、分页 / 滚动。翻页动画有拟真卷页、滑动、淡入淡出和无动画四种。
+Select **Aa** to change theme, font, font size, line height, letter spacing, paragraph spacing, and brightness. Choose single- or two-page layout, paged or scrolling mode, and curl, slide, fade, or no page-turn animation.
 
 <table>
   <tr>
-    <td><img src="assets/screenshots/reader-themes.png" alt="主题与排版"></td>
-    <td><img src="assets/screenshots/reader-dark.png" alt="深色主题"></td>
+    <td><img src="assets/screenshots/reader-themes.png" alt="Theme and typography controls"></td>
+    <td><img src="assets/screenshots/reader-dark.png" alt="Dark reading theme"></td>
   </tr>
   <tr>
-    <td align="center"><sub>主题与排版</sub></td>
-    <td align="center"><sub>专注主题</sub></td>
+    <td align="center"><sub>Theme and typography controls</sub></td>
+    <td align="center"><sub>Dark theme</sub></td>
   </tr>
 </table>
 
-### 目录和搜索
+### Contents, search, and annotations
 
-左上角的 **目录与批注** 按钮打开章节列表，点一下就跳过去。右上角的放大镜可以在当前这本书里搜索。
+- Open **Contents & notes** to jump between chapters.
+- Use the magnifying glass to search the current book.
+- Select the bookmark icon to save the current position.
+- In EPUBs, select text, optionally add a note, and choose **Highlight**.
+- Open **Contents & notes → Bookmarks & notes** to revisit or delete annotations.
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/reader-contents.png" alt="目录"></td>
-    <td><img src="assets/screenshots/reader-search.png" alt="书内搜索"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>目录</sub></td>
-    <td align="center"><sub>书内搜索</sub></td>
-  </tr>
-</table>
+### PDF and Korean documents
 
-### 书签、高亮和笔记
+PDFs retain their original page layout and support search, bookmarks, and read-aloud when a text layer is present. PDF text highlighting is not currently supported. Scanned PDFs require OCR in another tool before search or narration can work.
 
-- 点工具栏上的书签图标，记下当前位置。
-- 选中一段文字，写一句笔记（也可以不写），点 **标注**。
-- 所有书签和标注都在 **目录与批注 → 书签与批注** 里，点一下跳回原文，点垃圾桶删除。
+Korean-language DRM-free EPUBs and text-based PDFs are supported reading and test scenarios. Use an installed font with Korean glyph coverage if text appears blank or incorrect. EPUB markup, embedded fonts, PDF font mappings, scans, and complex layouts vary; Chaek does not guarantee perfect rendering for every PDF.
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/reader-highlight.png" alt="添加标注"></td>
-    <td><img src="assets/screenshots/reader-bookmarks.png" alt="书签与批注"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>选中文字，加一条笔记</sub></td>
-    <td align="center"><sub>书签与批注</sub></td>
-  </tr>
-</table>
+![Reading a PDF](assets/screenshots/reader-pdf.png)
 
-### PDF
+## Sync between computers
 
-PDF 保持原来的版面，支持搜索、书签和朗读，但暂时不能选中文字做标注。扫描版 PDF 没有文字层，需要先用别的工具 OCR 才能朗读。
+Chaek does not upload or download files itself. Your cloud provider's desktop client does that. Chaek only reads and writes the provider's local synchronized folder, so there is no cloud account to enter in Chaek.
 
-![PDF 阅读](assets/screenshots/reader-pdf.png)
+![Chaek synchronization through a cloud folder](assets/diagrams/sync-overview.svg)
 
-## 在两台电脑之间同步
+### Set up synchronization
 
-Books+ 不负责上传下载，这些交给云盘客户端去做。它只是读写云盘同步到本机的那个文件夹，所以**不需要在 Books+ 里登录任何账号**。
-
-![同步示意](assets/diagrams/sync-overview.svg)
-
-### 设置步骤
-
-1. 两台电脑都装好同一个云盘的客户端，并登录同一个账号。
-2. 在第一台电脑上，在云盘里新建一个空文件夹（比如 `BooksPlus Library`），然后在 **设置 → 书库** 里选中它。
-3. 等这个文件夹同步到第二台电脑。
-4. 在第二台电脑上，选**同一个文件夹**。两边的路径不一样没关系。
-5. 在一台电脑上加一本书，等云盘同步完，去另一台打开看看，进度和书签应该都在。
+1. Install the same cloud provider's desktop client on both computers and sign in to the same provider account.
+2. On the first computer, create a folder such as `Chaek Library` in the synchronized drive and add it in **Settings → Library**.
+3. Wait for that folder to appear on the second computer.
+4. On the second computer, add **the same synchronized library folder**. Its absolute path may differ.
+5. Add a book, wait for the provider to finish syncing, and open the library on the other computer.
 
 > [!IMPORTANT]
-> 一定要让第二台电脑选第一台建好的那个书库，不要两边各自新建一个空书库再指望它们合并。名字一样的两个空文件夹，在 Books+ 看来是两个不同的书库。
+> Do not create a separate empty library on each computer and expect Chaek to merge them. Folders with the same display name are not automatically the same library.
 
-如果云盘支持「始终保留在此设备上」，建议对书库里的 `catalog.json`、`catalog/` 和 `reader-state/` 打开这个选项，这几个文件都很小，放在本地能让同步更快。书的正文可以按需下载。
+If available, enable **Always keep on this device** for `catalog.json`, `catalog/`, and `reader-state/`. These files are small and keeping them local makes library updates more reliable. Book content may remain online-only.
 
-### 接着读
+Chaek checks for new reading records about every five seconds. If an open book advances on another computer, choose **Continue** to jump to the newer position or **Stay here** to keep the current page. A closed book opens at the latest known position. When conflicting offline edits occur, the later timestamp wins, so keep system clocks accurate.
 
-Books+ 大约每 5 秒检查一次有没有新的阅读记录。如果你正在读的书在另一台电脑上有了新进度，顶部会出现提示，点 **接着读** 跳过去，或者点 **留在此处** 不管它。没打开的书，下次打开时会直接停在最新的位置。
+| Provider | Status |
+| --- | --- |
+| iCloud Drive | Tested upstream between Windows and macOS |
+| OneDrive | Tested upstream; restarting a stuck client queue may help |
+| Google Drive | Tested upstream with the desktop client |
+| Dropbox, Nutstore, Syncthing, similar tools | Expected to work through local folders; not individually tested |
+| Web-only storage | Unsupported; a local synchronized folder is required |
 
-![接着读提示](assets/screenshots/reader-resume.png)
+Writing to a local folder does not mean the provider has finished uploading it. Sync speed and conflict handling depend on that provider.
 
-两台电脑都离线、又改了同一本书的进度时，以时间较晚的为准。所以记得让两台电脑的系统时间保持准确。
+### Avoid these mistakes
 
-### 哪些云盘可以用
+- Do not synchronize Chaek's application settings directory. Each computer needs its own device identity.
+- Do not synchronize only book files. Progress lives in `reader-state/` and must travel with the library.
+- An older `Books Export` directory can be added as a compatible library; Chaek does not rewrite its legacy files.
 
-| 云盘                          | 情况                                       |
-| ----------------------------- | ------------------------------------------ |
-| iCloud Drive                  | 在 Windows 和 Mac 之间实测过               |
-| OneDrive                      | 实测过。客户端偶尔会卡在排队，重开一下就好 |
-| Google Drive                  | 实测过，需要用桌面客户端                   |
-| Dropbox、坚果云、Syncthing 等 | 原理一样，应该能用，但还没逐个测过         |
-| 只有网页版的网盘              | 不行，必须有能同步到本地的文件夹           |
+## Mac and Apple Books
 
-同步有多快，完全取决于云盘客户端。Books+ 写进文件夹，不代表云盘已经上传完了。
+The macOS app includes a companion bridge for Apple Books. It uses an ordinary cloud-synced library folder; it does not call a private Apple Books iCloud API and is not a full iCloud replacement.
 
-### 几个别做的事
+Choose a mode under **Settings → Mac Sync**:
 
-- 不要把 Books+ 的设置目录也放进云盘同步。每台电脑有自己的设备编号，复制过去会让两台电脑互相覆盖记录。
-- 不要只同步书本身。进度存在 `reader-state/` 里，它和书要一起同步。
-- 旧的 `Books Export` 导出目录可以直接选为书库，Books+ 不会改动里面原有的文件。
+| Mode | Behavior |
+| --- | --- |
+| **Reader only** | Use the reader without accessing Apple Books |
+| **Sync only** | Run the menu-bar companion without a Dock icon |
+| **Both** | Use the reader and background companion; closing the window keeps sync running, and ⌘Q quits |
 
-## Mac 与 Apple Books
+### Enable Apple Books integration
 
-Mac 版除了能读书，还可以在后台把 Apple Books 里的书同步到云盘书库。在 **设置 → Mac 同步** 里选模式：
+1. Install Chaek in **Applications**.
+2. Select a cloud-synced library folder. Never select Apple Books' own private data folders.
+3. Choose **Sync only** or **Both**.
+4. If requested, enable Chaek under **System Settings → Privacy & Security → Full Disk Access**, then restart Chaek.
+5. Optionally enable **Sync at login** and approve the macOS login item.
 
-| 模式     | 会怎样                                                   |
-| -------- | -------------------------------------------------------- |
-| 只阅读   | 就是一个普通阅读器，不碰 Apple Books                     |
-| 只同步   | 不显示 Dock 图标，只在菜单栏里，后台同步 Apple Books     |
-| 两者都用 | 阅读器和菜单栏都在。关掉窗口还会继续同步，按 ⌘Q 才退出  |
+The first sync may take time. The sync panel reports unavailable downloads, a busy Apple Books database, and other status details.
 
-![Mac 同步设置](assets/screenshots/mac-sync.png)
+### What synchronizes
 
-### 开启同步
+| Content | Apple Books → Chaek | Chaek → Apple Books |
+| --- | --- | --- |
+| DRM-free EPUB and PDF books | Supported | Supported; may be imported into Apple Books |
+| EPUB reading position | Supported | Experimental, best-effort; same content revision only |
+| PDF reading position | Supported | Not supported |
+| Bookmarks, highlights, notes, finished status | Supported | Not supported |
+| Deletion in Chaek | Affects Chaek only | Never deletes the Apple Books original |
+| DRM-protected books, `.ibooks`, audiobooks | Unsupported | Unsupported |
 
-1. 确认 Books+ 在「应用程序」文件夹里。
-2. 先选好云盘里的书库文件夹。注意别选 Apple Books 自己的文件夹。
-3. 选 **只同步** 或 **两者都用**。如果提示没有权限，去 **系统设置 → 隐私与安全性 → 完全磁盘访问** 里打开 Books+，然后重启应用。
-4. 想开机自动同步，打开 **登录后自动同步**，按系统提示批准登录项。
+Writing back an EPUB position may bring Apple Books to the foreground. Disable **Send position to Apple Books automatically** and use **Continue in Books** manually if preferred.
 
-第一次同步可能要等一会儿。同步面板会显示当前状态，有书下载不下来、数据库被占用之类的情况也会写在那里。
-
-### 能同步什么
-
-| 内容                     | Apple Books → Books+ | Books+ → Apple Books                     |
-| ------------------------ | -------------------- | ---------------------------------------- |
-| 没有 DRM 的 EPUB、PDF    | ✅                   | ✅ 会导入到 Apple Books                  |
-| EPUB 阅读位置            | ✅                   | ⚠️ 尽量跳到对应位置，有时只能对齐到页首  |
-| PDF 阅读位置             | ✅                   | ❌                                       |
-| 书签、高亮、笔记、已读完 | ✅                   | ❌                                       |
-| 在 Books+ 里删除         | 只影响 Books+        | 不会删除 Apple Books 里的书              |
-| 有 DRM 的书、有声书      | ❌                   | ❌                                       |
-
-把阅读位置写回 Apple Books 时，Apple Books 可能会被带到前台。嫌打扰的话，可以关掉 **自动回写 Apple Books 阅读位置**，需要时手动点 **在 Books 中继续**。
-
-如果同步面板提示某本书的位置「待核对」，说明 Apple Books 停在了那一页的开头，而不是精确的段落。去 Apple Books 看一眼，没问题就点确认。
+Apple Books sometimes saves only the CFI at the start of a page instead of the exact paragraph. In that case the sync panel marks the position as needing confirmation. Inspect it in Apple Books, then confirm, retry, or cancel.
 
 > [!NOTE]
-> 写回位置用的是 Apple Books 的链接跳转，这不是苹果公开承诺的接口，以后的 Books 版本可能会变。iPhone 和 iPad 目前没有测试过。
+> EPUB position writeback uses an undocumented `ibooks://` deep-link behavior discovered through local experimentation. Future Apple Books versions may change it. iPhone and iPad synchronization have not been tested. PDF positions and all annotations remain one-way exports.
 
-## 朗读
+## Read aloud
 
-打开 **设置 → 朗读**，选好引擎和音色，然后点阅读页底部的播放键。语速、音量、睡眠定时都在这里调，还可以让页面跟着朗读自动翻。
+Open **Settings → Read aloud**, select an engine and voice, and press play in the reader. Adjust speed, volume, sleep timer, and automatic page turning.
 
-![系统语音设置](assets/screenshots/settings-voice.png)
+| Engine | Use case | Book text sent elsewhere? |
+| --- | --- | --- |
+| **Edge online** | Many online voices, including Chinese, English, Japanese, and Cantonese | Yes: the current and next sentence go to Microsoft |
+| **System voices** | Use voices already installed on the computer | No |
+| **Neural offline** | Downloadable local models | No; downloading a model requires internet |
+| **Piper** | An existing local Piper installation and model | No |
 
-| 引擎             | 适合什么情况                         | 正文会不会发出去                 |
-| ---------------- | ------------------------------------ | -------------------------------- |
-| Edge 在线（默认）| 联网时用，音色多，中英日粤都有       | 会，当前句和下一句发给微软       |
-| 系统离线         | 不想下载东西，用系统自带的声音       | 不会                             |
-| 神经离线         | 想要更好听又不想联网，先下载模型     | 不会（下载模型时需要联网）       |
-| Piper 本地       | 自己有 Piper 程序和模型              | 不会                             |
+### Download a local model
 
-### 下载本地语音模型
+1. Select **Neural offline**.
+2. Under **Download models**, review each model's language, size, and license, then download it.
+3. Select it under **Local model** and choose a voice.
+4. Use **Preview** to test it. The first sentence may take longer to initialize.
 
-1. 引擎选 **神经离线**。
-2. 往下滚到 **下载本地模型**，能看到每个模型的语言、大小和许可，点下载。
-3. 下完以后在 **本地模型** 里选它，再挑个音色。
-4. 点 **试听** 听听效果。第一句会慢一点，后面就快了。
+| Model | Approximate size | Languages | Voices |
+| --- | --- | --- | --- |
+| ZipVoice | 156 MB | Chinese, English, mixed | Two female voices |
+| Pocket TTS | 162 MB | English | Alba and Bill |
+| Kitten Mini 0.8 | 64 MB | English | Eight |
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/settings-model-downloads.png" alt="下载模型"></td>
-    <td><img src="assets/screenshots/settings-models.png" alt="模型设置"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>可以下载的模型</sub></td>
-    <td align="center"><sub>音色、质量和线程</sub></td>
-  </tr>
-</table>
+Models run on the CPU with 1, 2, or 4 threads. ZipVoice and Pocket offer fast, balanced, and detailed quality settings. Models remain on the local computer and are not synchronized. English-only models cannot narrate Chinese, Japanese, or Korean; choose a voice that supports the book's language.
 
-怎么选模型：
+## Desktop subtitles
 
-| 模型            | 大小     | 语言                | 音色                 |
-| --------------- | -------- | ------------------- | -------------------- |
-| ZipVoice        | 约 156 MB | 中文、英文、中英混读 | 两种女声             |
-| Pocket TTS      | 约 162 MB | 英文                | Alba（女）、Bill（男）|
-| Kitten Mini 0.8 | 约 64 MB  | 英文                | 八种                 |
+Open **Settings → Desktop subtitles**, configure font, size, colors, outline, background opacity, alignment, and one to four lines, then select **Show desktop subtitles**.
 
-读中文书先试 ZipVoice，英文书可以比较一下 Pocket 和 Kitten。好不好听因人而异，多试几个。模型都在 CPU 上跑，不需要显卡，线程数可以选 1、2 或 4。ZipVoice 和 Pocket 还有快速、均衡、细致三档质量，越细致等得越久。
+Drag or resize the transparent always-on-top window. Lock it to allow mouse clicks to pass through. Hover over it for pause, previous-sentence, and next-sentence controls.
 
-模型存在本机，不会同步到云盘。英文模型读不了中文、日文和韩文，遇到时会提示你换引擎。
+![Desktop subtitles](assets/screenshots/desktop-subtitles.png)
 
-## 桌面字幕
+## Delete and restore books
 
-朗读时可以把字幕单独显示在桌面上，透明、置顶，切到别的窗口也能看到。
+Deletion is reversible and does not remove the underlying file.
 
-1. 打开 **设置 → 桌面字幕**。
-2. 调好字号、字体、颜色、描边、背景透明度、行数（1 到 4 行）和对齐方式。
-3. 点 **显示桌面字幕**。
+1. Open a book's **…** menu and choose **Delete book…**.
+2. Confirm **Move to Recently deleted**.
+3. To restore it, open **Recently deleted**, then choose **… → Restore book**.
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/settings-subtitles.png" alt="字幕设置"></td>
-    <td><img src="assets/screenshots/desktop-subtitles.png" alt="桌面字幕"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>字幕样式设置</sub></td>
-    <td align="center"><sub>桌面上的字幕窗口</sub></td>
-  </tr>
-</table>
+The file, progress, and notes are retained, so deletion does not free disk space. The Apple Books original is never affected. Permanent deletion is not currently offered. Deletion state synchronizes between clients that support lifecycle records; legacy Books+ versions before 0.5.0 ignore it.
 
-字幕窗口可以拖动、改大小。锁定后鼠标能直接点穿它，不会挡住下面的东西。鼠标移上去会出现暂停、上一句、下一句等按钮。
+![Delete and restore behavior](assets/diagrams/delete-restore.svg)
 
-## 删除与恢复
+## Offline reading and disk space
 
-删除一本书不会真的删掉文件，它会进入 **最近删除**，随时能找回来。
+Cloud-backed book files may download when first opened. Before going offline, choose **… → Download and keep offline**.
 
-1. 在书库里打开这本书的 **…** 菜单，选 **删除图书…**。
-2. 确认后点 **移到最近删除**。
-3. 想找回来，就去左边栏的 **最近删除**，打开 **…** 菜单选 **恢复图书**。
+By default, Chaek can release local copies of books not opened for seven days while retaining their cloud copies. Change or disable this interval under **Settings → Library**. Books being read, kept offline, not yet uploaded, or reporting conflicts are not released.
 
-![最近删除](assets/screenshots/recently-deleted.png)
+Automatic release is supported for Windows Cloud Files providers such as OneDrive and iCloud for Windows, and for iCloud Drive on macOS. For other providers, manage online-only state in their own client. Never delete a local file from an ordinary synchronized folder merely to save space; the provider may synchronize that deletion.
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/delete-confirm.png" alt="删除确认"></td>
-    <td><img src="assets/screenshots/restore-book.png" alt="恢复图书"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>删除前会再确认一次</sub></td>
-    <td align="center"><sub>在最近删除里恢复</sub></td>
-  </tr>
-</table>
+![Shared and local data locations](assets/diagrams/data-locations.svg)
 
-几件要知道的事：
+## Updates
 
-- 删除会同步到其他电脑。前提是所有电脑都升级到了 0.5.0，旧版本看不到删除状态。
-- 书的文件、进度和笔记都还在，所以删除不会腾出空间。想省空间请看下一节。
-- Apple Books 里的原书不受影响。
-- 目前没有「彻底删除」的按钮。
+Use **Settings → Software update** to check manually or enable automatic checks and downloads. Chaek asks before saving, restarting, and installing an update.
 
-![删除与恢复的关系](assets/diagrams/delete-restore.svg)
+- **Windows installer:** supports in-app updates.
+- **Windows portable:** updating converts it to the installed version while retaining settings.
+- **macOS:** currently announces new releases; download and replace the app manually until properly signed automatic installation is available.
+- **Very old upstream versions:** if no update page exists, install a current release manually once.
 
-## 离线阅读与本地空间
+Updates do not modify the library or application settings.
 
-书的正文平时存在云端，第一次打开时才下载。要出门没网，可以在书的 **…** 菜单里选 **下载并保留离线**。
+![The update flow](assets/diagrams/update-flow.svg)
 
-反过来，Books+ 默认会把 7 天没读过的书的本地副本释放掉，只留在云端，下次打开再下载。天数可以在 **设置 → 书库** 里改，也可以关掉。正在读的、标了离线的、还没上传完的书不会被释放。
+## Keyboard shortcuts
 
-自动释放只在 Windows 的 OneDrive、iCloud 这类「按需下载」云盘，以及 Mac 的 iCloud Drive 上有效。其他云盘请在云盘客户端里管理下载。
+On macOS, use **⌘** instead of **Ctrl**.
 
-![哪些数据在云端，哪些在本机](assets/diagrams/data-locations.svg)
+| Action | Shortcut |
+| --- | --- |
+| Turn page | ← → or PageUp / PageDown |
+| Play / pause in reader | Space |
+| Play / pause globally | Ctrl + Shift + Space |
+| Show / hide subtitles | Ctrl + Shift + D |
+| Lock / unlock subtitles | Ctrl + Shift + L |
+| Close panel / go back | Esc |
 
-## 更新
+## Formats
 
-在 **设置 → 软件更新** 里可以手动检查，也可以打开自动检查和自动下载。下载完会问你是否 **保存并重启安装**，Books+ 会先保存好进度再重启。
+| Handling | Formats |
+| --- | --- |
+| Open directly | EPUB, KEPUB, PDF |
+| Built-in conversion | TXT, Markdown, HTML, FB2 |
+| Comics | CBZ, CBT |
+| With Calibre | MOBI, AZW, AZW3, PRC, DOCX, ODT, RTF, LIT, PDB, DJVU, CHM, CBR, CB7, and more |
 
-<table>
-  <tr>
-    <td><img src="assets/screenshots/settings-updates.png" alt="Windows 更新"></td>
-    <td><img src="assets/screenshots/mac-updates.png" alt="Mac 更新"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Windows</sub></td>
-    <td align="center"><sub>Mac</sub></td>
-  </tr>
-</table>
+- Conversion happens when a book opens. Results stay in the local cache and originals remain unchanged.
+- TXT detection supports UTF-8, UTF-16, and GB18030. If text is garbled, choose the encoding manually and reopen it.
+- Local images referenced by HTML and Markdown are imported, up to 15 MB each and 80 MB total. Remote images and scripts are not loaded.
+- Comics may contain up to 3,000 pages, with images up to 30 MB each. A single file may be up to 512 MB.
+- Install [Calibre](https://calibre-ebook.com/download) separately. Chaek can locate `ebook-convert` under **Settings → Formats**, or you can specify its path.
+- Legacy Word `.doc` files and DRM-protected books are unsupported.
 
-- **Windows 安装版**：在应用里直接更新。
-- **Windows 便携版**：更新后会变成安装版，设置照旧保留。
-- **Mac**：目前只能检查有没有新版本，然后去下载页手动替换。等有了正式签名才能自动安装。
-- **很旧的版本**：如果设置里没有「软件更新」这一页，需要手动装一次新版，以后就能自动更新了。
-
-![更新流程](assets/diagrams/update-flow.svg)
-
-升级不会动你的书库和设置。
-
-## 快捷键
-
-Mac 上把 Ctrl 换成 ⌘。
-
-| 操作            | 快捷键                    |
-| --------------- | ------------------------- |
-| 翻页            | ← → 或 PageUp / PageDown  |
-| 播放 / 暂停     | 空格（在阅读页）          |
-| 全局播放 / 暂停 | Ctrl + Shift + Space      |
-| 显示 / 隐藏字幕 | Ctrl + Shift + D          |
-| 锁定 / 解锁字幕 | Ctrl + Shift + L          |
-| 关闭面板 / 返回 | Esc                       |
-
-## 格式说明
-
-| 方式               | 格式                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| 直接打开           | EPUB、KEPUB、PDF                                                                         |
-| 内置转换           | TXT、Markdown、HTML、FB2                                                                 |
-| 漫画               | CBZ、CBT                                                                                 |
-| 需要安装 Calibre   | MOBI、AZW、AZW3、PRC、DOCX、ODT、RTF、LIT、PDB、DJVU、CHM、CBR、CB7 等                   |
+## FAQ
 
 <details>
-<summary>更多细节</summary>
+<summary><b>Another computer does not receive books or progress</b></summary>
 
-- 转换在打开时进行，结果只缓存在本机，原文件不变。
-- TXT 会自动识别 UTF-8、UTF-16 和 GB18030。如果还是乱码，可以手动选编码再打开。
-- HTML 和 Markdown 里引用的本地图片会一起导入（单张最大 15 MB，合计 80 MB），不会加载网络图片或脚本。
-- 漫画最多 3000 页，单张图片最大 30 MB。
-- 单个文件最大 512 MB。
-- Calibre 要 [单独安装](https://calibre-ebook.com/download)，装好后在 **设置 → 格式支持** 里自动检测，或者手动指定 `ebook-convert` 的位置。
-- 不支持旧版 Word 的 `.doc`，也打不开有 DRM 的书。
+1. Check that the cloud client is running, signed in, and not paused or queued. Chaek does not upload files itself.
+2. Confirm both computers use the same library, not separate folders with the same name.
+3. Wait for book content, `catalog.json`, and `reader-state/` to synchronize.
+4. Return to Chaek or use its refresh control.
+5. For an open book, look for the **Continue** banner; Chaek does not force a page jump.
+6. Check both system clocks.
 
-![格式支持设置](assets/screenshots/settings-formats.png)
-
-</details>
-
-## 常见问题
-
-<details>
-<summary><b>另一台电脑收不到书或进度</b></summary>
-
-按顺序检查：
-
-1. 云盘客户端在运行吗？登录正常、没有暂停或者卡在排队吧？Books+ 自己不上传任何东西。
-2. 两台电脑选的是**同一个**书库吗？两个同名的空文件夹不算。
-3. 书、`catalog.json` 和 `reader-state/` 都同步过去了吗？只同步书本身，进度是过不去的。
-4. 等云盘同步完，切回 Books+ 窗口，或者点左下角的刷新按钮。
-5. 正在读的书不会自己跳页，看看顶部有没有 **接着读** 的提示。
-6. 两台电脑的系统时间准吗？
-
-排查时别删 `reader-state/`，也别从另一台电脑复制设置目录过来。
+Do not delete `reader-state/` or copy the application settings directory between computers while troubleshooting.
 
 </details>
 
 <details>
-<summary><b>能看到封面，但书打不开</b></summary>
+<summary><b>A cover appears, but the book does not open</b></summary>
 
-封面和书目通常比正文先同步到。先去云盘客户端确认这本书已经下载下来了，再试一次。
-
-如果是 MOBI、AZW3、DOCX 等格式，需要先装 Calibre，见 [格式说明](#格式说明)。TXT 乱码的话换个编码重新打开。
+The cover and catalog may arrive before the content. Confirm the book has finished downloading in the cloud client. MOBI, AZW3, DOCX, and similar formats require Calibre. For garbled TXT, reopen it with a different encoding.
 
 </details>
 
 <details>
-<summary><b>打开侧栏后，EPUB 的文字被截掉了一半</b></summary>
+<summary><b>EPUB text is clipped after opening the sidebar</b></summary>
 
-这是一个已知问题，有时侧栏开关后排版没有及时刷新。拖一下窗口大小，或者关掉侧栏重新打开这本书就好了。
-
-</details>
-
-<details>
-<summary><b>删了书，空间却没变小</b></summary>
-
-删除只是把书移到「最近删除」，文件还在。想省空间，用书的 **…** 菜单里的释放本地空间，或者在云盘客户端里设置按需下载。
+This upstream-known layout issue can sometimes be resolved by slightly resizing the window or closing the sidebar and reopening the book.
 
 </details>
 
 <details>
-<summary><b>「释放本地空间」用不了</b></summary>
+<summary><b>Deleting a book did not free space</b></summary>
 
-普通的本地文件夹没有云端副本，没法释放。正在读的、标了离线的、还没上传完的书也不能释放。刚导入的书要等云盘同步完成之后才行。Mac 上只有 iCloud Drive 支持，其他云盘请在客户端里操作。
-
-</details>
-
-<details>
-<summary><b>朗读没有声音</b></summary>
-
-- 先看看系统音量和输出设备。
-- Edge 需要联网，微软那边偶尔会出问题，可以重试或者换本地引擎。
-- 本地模型要先下载完。第一次加载会慢一些。
-- 英文模型读不了中文，换 ZipVoice 或者 Edge 的中文音色。
-- 扫描版 PDF 和漫画是图片，没有文字可读。
+Recently deleted retains the file. Release the local copy from the book menu or use the cloud client's online-only control instead.
 
 </details>
 
 <details>
-<summary><b>桌面字幕看不到，或者点不动</b></summary>
+<summary><b>Releasing local space does not work</b></summary>
 
-在 **设置 → 桌面字幕** 里点 **显示桌面字幕**，或者按 Ctrl + Shift + D。如果点不动，可能是锁定了，按 Ctrl + Shift + L 解锁之后就能拖动和调整大小。设置页里的预览只是样式示例，开始朗读后才会显示真正的字幕。
-
-</details>
-
-<details>
-<summary><b>Mac 上 Apple Books 同步没反应</b></summary>
-
-- 确认模式不是 **只阅读**。
-- 确认 Books+ 在「应用程序」文件夹里，并且在 **完全磁盘访问** 里打开了，改完要重启 Books+。
-- 看看同步面板写了什么原因。书还没下载、Apple Books 数据库正忙，都需要等一等。
+A plain local folder has no cloud copy to retain. Books being read, kept offline, still uploading, or in conflict cannot be released. On macOS, automatic release supports only iCloud Drive; use other providers' own clients.
 
 </details>
 
 <details>
-<summary><b>检查更新失败</b></summary>
+<summary><b>Read-aloud produces no sound</b></summary>
 
-检查一下网络，能不能打开 GitHub 的 Releases 页面，然后重试。检查失败不等于已经是最新版，可以直接去 [Releases](https://github.com/EveningStudy/books-plus/releases) 看看。
+Check the output device and volume. Edge voices require internet and may occasionally fail at Microsoft's service. Local models must finish downloading, and their first sentence may initialize slowly. Use a voice that supports the book's language. Scanned PDFs and comics have no text to narrate unless OCR is applied externally.
 
 </details>
 
 <details>
-<summary><b>数据存在哪里</b></summary>
+<summary><b>Desktop subtitles cannot be seen or clicked</b></summary>
 
-| 内容                     | 位置                                                       |
-| ------------------------ | ---------------------------------------------------------- |
-| 书、书目、进度、笔记     | 你选的书库文件夹                                           |
-| Windows 设置             | `%APPDATA%\icloud-books-reader`                            |
-| Windows 语音模型         | `%LOCALAPPDATA%\BooksReader\models`                        |
-| Mac 设置                 | `~/Library/Application Support/icloud-books-reader`        |
-
-换电脑或重装系统时，书库在云盘里会自动过去，在新电脑上重新选一下书库就行。设置目录不用复制，但动手之前先确认云盘已经同步完，没传上去的进度还只在旧电脑上。
+Enable **Show desktop subtitles** or press **Ctrl + Shift + D**. If clicks pass through, unlock with **Ctrl + Shift + L**. The settings preview demonstrates styling; live subtitles appear when narration starts.
 
 </details>
 
-### 反馈问题
+<details>
+<summary><b>Apple Books integration does nothing on macOS</b></summary>
 
-欢迎在 [Issues](https://github.com/EveningStudy/books-plus/issues) 里提问题。写清楚 Books+ 版本、系统、用的云盘和书的格式，以及怎么复现，能附截图更好。请不要贴出账号、密码或者私人书库的内容。
+Confirm the mode is not **Reader only**, Chaek is in **Applications**, and Full Disk Access is enabled. Restart Chaek after changing permissions. Check the sync panel for pending downloads or a busy Apple Books database.
+
+</details>
+
+<details>
+<summary><b>Checking for updates fails</b></summary>
+
+Check internet access and GitHub availability, then retry. A failed check does not prove the app is current. Visit [Releases](https://github.com/yeongjunyoo/chaek-reader/releases) directly if needed.
+
+</details>
+
+<details>
+<summary><b>Where is data stored?</b></summary>
+
+| Data | Location |
+| --- | --- |
+| Books, catalog, progress, notes | The library folder you selected |
+| Fresh Windows profile | `%APPDATA%\Chaek` |
+| Fresh macOS profile | `~/Library/Application Support/Chaek` |
+| Voice models and conversion caches | Local application storage; not synchronized |
+
+After reinstalling or moving computers, add the existing cloud library again after it finishes synchronizing. Do not copy the settings profile between devices. Progress that has not uploaded still exists only on the old computer.
+
+</details>
+
+### Report a problem
+
+Open an [issue](https://github.com/yeongjunyoo/chaek-reader/issues) with the Chaek version, operating system, cloud provider, book format, and reproduction steps. Screenshots are helpful. Never include account credentials, passwords, or private library contents.

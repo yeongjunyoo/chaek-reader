@@ -46,7 +46,7 @@ class SourceLibrary extends Library {
     if ((descriptor?.kind || this.sourceKind) !== "folder" && !marker)
       return super.configure(root);
     if (this.active.size || this.opening.size || this.sweeping)
-      throw Error("请先返回书库，等待下载或清理完成，再更改书库");
+      throw Error("Return to the library and wait for downloads or cleanup to finish before changing libraries");
     await Promise.all([this.queue, this.importQueue, this.downloadQueue]);
     if (descriptor) descriptor.kind = "folder";
     this.sourceKind = "folder";
@@ -59,7 +59,7 @@ class SourceLibrary extends Library {
     try {
       // A temporarily unavailable mount must never be recreated by a retry.
       if (!(await fs.stat(this.config.root)).isDirectory())
-        throw Error("书库文件夹不可用");
+        throw Error("The library folder is unavailable");
       const descriptor = this.config.sources?.find(
         (s) => normal(s.root) === normal(this.config.root),
       );
@@ -71,12 +71,12 @@ class SourceLibrary extends Library {
             : "library.json";
       const identity = await json(path.join(this.config.root, name));
       if (this.libraryId && identity.libraryId !== this.libraryId)
-        throw Error("书库标识已改变，请重新连接文件夹");
+        throw Error("The library identity has changed. Reconnect the folder.");
       return super.flush();
     } catch (e) {
       return {
         synced: false,
-        error: `已保存在本机，等待写入云盘：${e.message}`,
+        error: `Saved locally. Waiting to write to the cloud folder: ${e.message}`,
       };
     }
   }
@@ -86,7 +86,7 @@ class SourceLibrary extends Library {
     );
     if ((descriptor?.kind || this.sourceKind) !== "folder")
       return super.catalog(root);
-    if (!(await fs.stat(root)).isDirectory()) throw Error("请选择文件夹");
+    if (!(await fs.stat(root)).isDirectory()) throw Error("Please choose a folder");
     const marker = path.join(root, ".booksplus-folder.json");
     let identity = await json(marker, null);
     if (!identity) {
@@ -103,10 +103,10 @@ class SourceLibrary extends Library {
       identity?.version !== 1 ||
       !/^[a-zA-Z0-9_-]{1,100}$/.test(identity.libraryId)
     )
-      throw Error("文件夹书库标识损坏，请检查云盘同步");
+      throw Error("The folder library identity is damaged. Check cloud sync.");
     const entries = [];
     const walk = async (dir, depth = 0) => {
-      if (depth > 40) throw Error("文件夹层级过深");
+      if (depth > 40) throw Error("The folder hierarchy is too deep");
       for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
         if (
           entry.name.startsWith(".") ||
@@ -128,7 +128,7 @@ class SourceLibrary extends Library {
             asset_id: "folder-" + hash(relative.normalize("NFC")),
             file: relative,
             title: path.basename(entry.name, path.extname(entry.name)),
-            author: "未知作者",
+            author: "Unknown author",
             collections:
               path.dirname(relative) === "." ? [] : [path.dirname(relative)],
             date_added: stat.mtime.toISOString(),
@@ -179,7 +179,7 @@ class Shelf {
     const current = config.sources.find(
       (s) => normal(s.root) === normal(config.root),
     );
-    if (!current) throw Error("Apple Books 同步目录不在文件夹列表中");
+    if (!current) throw Error("The Apple Books sync folder is missing from the folder list");
     this.bridgeId = current.id;
     config.importSourceId ||= current.id;
     this.instances.set(current.id, this.primary);
@@ -254,13 +254,13 @@ class Shelf {
         real.startsWith(other + path.sep) ||
         other.startsWith(real + path.sep)
       )
-        throw Error("此文件夹已添加，或与现有文件夹重叠");
+        throw Error("This folder is already added or overlaps an existing folder");
     }
   }
   async checkIdle() {
     for (const lib of this.instances.values()) {
       if (lib.active.size || lib.opening.size || lib.sweeping)
-        throw Error("请先返回书库，等待下载或清理完成，再更改书库");
+        throw Error("Return to the library and wait for downloads or cleanup to finish before changing libraries");
     }
     await this.idle();
   }
@@ -278,7 +278,7 @@ class Shelf {
     return this.change(async () => {
       await this.checkIdle();
       root = await fs.realpath(root);
-      if (!(await fs.stat(root)).isDirectory()) throw Error("请选择文件夹");
+      if (!(await fs.stat(root)).isDirectory()) throw Error("Please choose a folder");
       await this.ensureUnique(root);
       const structured = (
         await Promise.all(
@@ -319,7 +319,7 @@ class Shelf {
         const known = this.instances.get(other.id)?.libraryId;
         if (known && known === data.libraryId) {
           this.instances.delete(source.id);
-          throw Error("同一书库已从另一个路径添加");
+          throw Error("This library has already been added from another path");
         }
       }
       this.list().push(source);
@@ -339,8 +339,8 @@ class Shelf {
     return this.change(async () => {
       await this.checkIdle();
       if (id === this.bridgeId)
-        throw Error("请先为 Apple Books 选择另一个同步文件夹");
-      if (!this.list().some((s) => s.id === id)) throw Error("未知文件夹");
+        throw Error("Choose another Apple Books sync folder first");
+      if (!this.list().some((s) => s.id === id)) throw Error("Unknown folder");
       const previous = this.list(),
         importSourceId = this.primary.config.importSourceId;
       this.primary.config.sources = this.list().filter((s) => s.id !== id);
@@ -362,7 +362,7 @@ class Shelf {
     return this.change(async () => {
       await this.checkIdle();
       const source = this.list().find((s) => s.id === id);
-      if (!source) throw Error("未知文件夹");
+      if (!source) throw Error("Unknown folder");
       const structured = (
         await Promise.all(
           ["catalog.json", "library.json"].map((n) =>
@@ -396,7 +396,7 @@ class Shelf {
       await this.checkIdle();
       if (id === this.bridgeId) return this.loadNow();
       const source = this.list().find((s) => s.id === id);
-      if (!source) throw Error("未知文件夹");
+      if (!source) throw Error("Unknown folder");
       const next = this.instance(source);
       await next.load(); // Validate before changing the persisted bridge.
       await this.flush();
@@ -425,7 +425,7 @@ class Shelf {
   }
   setImportSource(id) {
     return this.run(async () => {
-      if (!this.list().some((s) => s.id === id)) throw Error("未知文件夹");
+      if (!this.list().some((s) => s.id === id)) throw Error("Unknown folder");
       const previous = this.primary.config.importSourceId;
       this.primary.config.importSourceId = id;
       try {
@@ -492,7 +492,7 @@ class Shelf {
       });
     }
     if (!data.length && sources.length === 1)
-      throw Error(sources[0].error || "尚未连接书库");
+      throw Error(sources[0].error || "No library connected");
     for (const [id, target] of this.routes) {
       if (
         !routes.has(id) &&
@@ -523,12 +523,12 @@ class Shelf {
   route(id) {
     const target = this.routes.get(id);
     if (!target || !this.list().some((s) => s.id === target.sourceId))
-      throw Error("未知图书");
+      throw Error("Unknown book");
     target.lib.config.settings = this.primary.config.settings;
     return target;
   }
   read(id) {
-    if (this.changing) throw Error("正在更新文件夹，请稍后再打开图书");
+    if (this.changing) throw Error("Folders are being updated. Open the book again shortly.");
     const r = this.route(id);
     return r.lib.read(r.id);
   }
@@ -549,7 +549,7 @@ class Shelf {
     return r.lib.setDeleted(r.id, deleted);
   }
   offline(id, keep) {
-    if (this.changing) throw Error("正在更新文件夹，请稍后再打开图书");
+    if (this.changing) throw Error("Folders are being updated. Open the book again shortly.");
     const r = this.route(id);
     return r.lib.offline(r.id, keep);
   }
@@ -560,7 +560,7 @@ class Shelf {
   import(files, id = this.primary.config.importSourceId) {
     return this.run(async () => {
       const source = this.list().find((s) => s.id === id);
-      if (!source) throw Error("未知文件夹");
+      if (!source) throw Error("Unknown folder");
       const lib = this.instance(source);
       await lib.load();
       const result = await lib.import(files);

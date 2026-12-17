@@ -1,4 +1,4 @@
-import { t, useLocale } from "../i18n";
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import {
   Lock,
@@ -15,7 +15,6 @@ import type { OverlayState } from "../types";
 import { subtitleDefaults } from "../defaults";
 import { IconButton } from "./Primitives";
 export function Overlay() {
-  useLocale();
   const [state, setState] = useState<OverlayState>({
     text: "",
     playing: false,
@@ -90,18 +89,18 @@ export function Overlay() {
             {begin + capacity < state.text.length ? "…" : ""}
           </>
         ) : (
-          t("打开一本书，开始朗读")
+          t("Open a book to start listening")
         )}
       </div>
       <div className="overlay-controls">
         <IconButton
-          label={t("上一句")}
+          label={t("Previous sentence")}
           onClick={() => window.reader?.control("previous")}
         >
           <SkipBack />
         </IconButton>
         <IconButton
-          label={state.playing ? t("暂停") : t("播放")}
+          label={state.playing ? t("Pause") : t("Play")}
           onClick={() => window.reader?.control("toggle")}
         >
           {state.loading ? (
@@ -113,26 +112,26 @@ export function Overlay() {
           )}
         </IconButton>
         <IconButton
-          label={t("下一句")}
+          label={t("Next sentence")}
           onClick={() => window.reader?.control("next")}
         >
           <SkipForward />
         </IconButton>
         <span />
         <IconButton
-          label={t("字幕设置")}
+          label={t("Subtitle settings")}
           onClick={() => window.reader?.control("settings")}
         >
           <Settings2 />
         </IconButton>
         <IconButton
-          label={t("锁定并穿透鼠标（Ctrl+Shift+L 解锁）")}
+          label={t("Lock and pass clicks through (Ctrl+Shift+L to unlock)")}
           onClick={() => window.reader?.lockOverlay(true)}
         >
           <Lock />
         </IconButton>
         <IconButton
-          label={t("隐藏字幕")}
+          label={t("Hide subtitles")}
           onClick={() => window.reader?.showOverlay(false)}
         >
           <X />

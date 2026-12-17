@@ -33,8 +33,8 @@ class Models {
   }
   async install(id) {
     const model = MODELS.find((m) => m.id === id);
-    if (!model) throw Error("未知模型");
-    if (model.legacy) throw Error("此旧模型已停止推荐，请下载新的本地模型");
+    if (!model) throw Error("Unknown model");
+    if (model.legacy) throw Error("This legacy model is no longer recommended. Download a newer local model.");
     if (this.jobs.has(id)) return;
     const controller = new AbortController(),
       job = {
@@ -63,7 +63,7 @@ class Models {
       for (const asset of downloads) {
         const response = await fetch(asset.url, { signal: controller.signal });
         if (!response.ok || !response.body)
-          throw Error("模型服务器返回 " + response.status);
+          throw Error("Model server returned " + response.status);
         const hash = crypto.createHash("sha256");
         let assetReceived = 0,
           last = 0;
@@ -72,7 +72,7 @@ class Models {
             received += chunk.length;
             assetReceived += chunk.length;
             if (assetReceived > asset.size) {
-              done(Error("下载大小超出预期"));
+              done(Error("The download exceeds its expected size"));
               return;
             }
             hash.update(chunk);
@@ -90,7 +90,7 @@ class Models {
           { signal: controller.signal },
         );
         if (assetReceived !== asset.size || hash.digest("hex") !== asset.sha256)
-          throw Error("模型 SHA-256 校验失败，请重新下载");
+          throw Error("Model SHA-256 verification failed. Download it again.");
       }
       emit({ phase: "extracting", received });
       let expanded = 0;
@@ -109,10 +109,10 @@ class Models {
               path.posix.isAbsolute(name) ||
               !["File", "Directory"].includes(entry.type)
             )
-              throw Error("模型压缩包包含不允许的路径或链接");
+              throw Error("The model archive contains a forbidden path or link");
             expanded += entry.size || 0;
             if (expanded > 1024 * 1024 * 1024)
-              throw Error("模型解压大小超出限制");
+              throw Error("The extracted model exceeds the size limit");
             return true;
           },
         }),
@@ -150,7 +150,7 @@ class Models {
         }),
       );
       if (await fs.stat(path.join(this.dir, id)).catch(() => null))
-        throw Error("模型已安装");
+        throw Error("Model already installed");
       await fs.rename(folder, path.join(this.dir, id));
       emit({ phase: "installed" });
     } catch (e) {
@@ -168,8 +168,8 @@ class Models {
     this.jobs.get(id)?.controller.abort();
   }
   async remove(id) {
-    if (!MODELS.some((m) => m.id === id)) throw Error("未知模型");
-    if (this.jobs.has(id)) throw Error("请先取消下载");
+    if (!MODELS.some((m) => m.id === id)) throw Error("Unknown model");
+    if (this.jobs.has(id)) throw Error("Cancel the download first");
     const result = this.queue.then(async () => {
       await this.stopWorker();
       await fs.rm(path.join(this.dir, id), { recursive: true, force: true });
@@ -189,7 +189,7 @@ class Models {
   }) {
     const model = MODELS.find((m) => m.id === modelId);
     if (!model || !model.voices.some((v) => String(v[0]) === String(voice)))
-      throw Error("请选择有效的本地模型和音色");
+      throw Error("Choose a valid local model and voice");
     if (
       model.languages?.length === 1 &&
       model.languages[0] === "en" &&
@@ -197,13 +197,13 @@ class Models {
         text,
       )
     )
-      throw Error("此模型仅支持英文。中文阅读请选择 Edge 或 ZipVoice 中英双语");
+      throw Error("This model supports English only. For Chinese, choose Edge or ZipVoice Chinese and English.");
     if (!["fast", "balanced", "high"].includes(quality))
-      throw Error("无效的合成质量选项");
+      throw Error("Invalid synthesis quality");
     await fs
       .access(path.join(this.dir, modelId, "installed.json"))
       .catch(() => {
-        throw Error("请先在设置中下载此模型");
+        throw Error("Download this model in settings first");
       });
     const run = async () => {
       clearTimeout(this.idleTimer);
@@ -216,7 +216,7 @@ class Models {
         const worker = (this.worker = utilityProcess
           ? utilityProcess.fork(script, [], {
               stdio: "ignore",
-              serviceName: "Books+ Speech",
+              serviceName: "Chaek Speech",
             })
           : fork(script, [], {
               execArgv: [],
@@ -230,7 +230,7 @@ class Models {
           rejectReady = reject;
         });
         const startup = setTimeout(() => {
-          rejectReady(Error("本地模型进程启动超时"));
+          rejectReady(Error("The local model process timed out on startup"));
           worker.kill();
         }, 30000);
         worker.ready.then(
@@ -265,7 +265,7 @@ class Models {
         );
         worker.on("exit", (code) => {
           worker.exited = true;
-          fail(Error("本地模型进程退出 " + code + "，请重试或切换语音引擎"));
+          fail(Error("The local model process exited " + code + ". Try again or switch speech engines."));
         });
       }
       try {
@@ -274,7 +274,7 @@ class Models {
           const id = crypto.randomUUID(),
             timer = setTimeout(() => {
               this.pending.delete(id);
-              reject(Error("本地模型合成超时"));
+              reject(Error("Local model synthesis timed out"));
               this.stopWorker();
             }, 120000);
           this.pending.set(id, { resolve, reject, timer, worker: this.worker });

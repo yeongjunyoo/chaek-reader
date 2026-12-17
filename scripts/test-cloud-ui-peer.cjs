@@ -7,7 +7,7 @@ const { _electron: electron } = require("playwright"),
 const { atomicJson } = require("../desktop/library.cjs");
 (async () => {
   const c = JSON.parse(Buffer.from(process.argv[2], "base64").toString());
-  assert.ok(path.basename(c.root).startsWith("BooksPlus QA "));
+  assert.ok(path.basename(c.root).startsWith("Chaek QA "));
   await atomicJson(path.join(c.user, "config.json"), {
     settings: {
       mac: { mode: "reader", writeback: false, login: false },
@@ -45,7 +45,7 @@ const { atomicJson } = require("../desktop/library.cjs");
           if (action === "open") {
             await p
               .getByRole("button", {
-                name: "阅读 Synthetic 双机验收",
+                name: "Read Synthetic Two Host Acceptance",
                 exact: true,
               })
               .click();
@@ -67,48 +67,48 @@ const { atomicJson } = require("../desktop/library.cjs");
             );
           } else if (action === "accept") {
             await p
-              .getByRole("button", { name: "接着读", exact: true })
+              .getByRole("button", { name: "Continue reading", exact: true })
               .click();
             await p.waitForTimeout(1200);
           } else if (action === "back") {
-            await p.getByRole("button", { name: "图书", exact: true }).click();
+            await p.getByRole("button", { name: "Books", exact: true }).click();
             await p.waitForSelector(".library-header");
           } else if (action === "bookmark") {
             await p
-              .getByRole("button", { name: "添加书签", exact: true })
+              .getByRole("button", { name: "Add bookmark", exact: true })
               .click();
           } else if (action === "delete") {
             const card = p
               .locator(".book-card")
               .filter({
                 has: p.getByRole("button", {
-                  name: "阅读 Synthetic 双机验收",
+                  name: "Read Synthetic Two Host Acceptance",
                   exact: true,
                 }),
               });
             await card.locator("summary").click();
             await card
-              .getByRole("button", { name: "删除图书…", exact: true })
+              .getByRole("button", { name: "Delete book…", exact: true })
               .click();
             await p
-              .getByRole("button", { name: "移到最近删除", exact: true })
+              .getByRole("button", { name: "Move to Recently Deleted", exact: true })
               .click();
             await card.waitFor({ state: "detached" });
           } else if (action === "wait-deleted") {
             await p.waitForSelector(".library-header");
             await p
-              .getByText("这本书已在其他设备删除，可在最近删除中恢复。", {
+              .getByText("This book was deleted on another device. Restore it from Recently Deleted.", {
                 exact: true,
               })
               .waitFor();
             assert.equal((await state()).lifecycle.deleted, true);
           } else if (action === "restore") {
             await p
-              .getByRole("button", { name: "最近删除", exact: true })
+              .getByRole("button", { name: "Recently Deleted", exact: true })
               .click();
             await p.locator(".book-menu summary").click();
             await p
-              .getByRole("button", { name: "恢复图书", exact: true })
+              .getByRole("button", { name: "Restore book", exact: true })
               .click();
             await p.waitForFunction(
               () => document.querySelectorAll(".book-card").length === 0,
@@ -116,7 +116,7 @@ const { atomicJson } = require("../desktop/library.cjs");
           } else if (action === "wait-restored") {
             await p
               .getByRole("button", {
-                name: "阅读 Synthetic 双机验收",
+                name: "Read Synthetic Two Host Acceptance",
                 exact: true,
               })
               .waitFor();

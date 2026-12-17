@@ -183,7 +183,7 @@ test("persistent HTTP 200 stops after three attempts and creates no cache files"
   });
   await assert.rejects(
     synthesizeEdge(config, "test", m.file, m.options),
-    /已自动重试.*HTTP 200/,
+    /automatic retries.*HTTP 200/i,
   );
   assert.equal(m.requests(), 3);
   assert.deepEqual(await fs.readdir(path.dirname(m.file)), []);
@@ -199,7 +199,7 @@ test("a stalled socket respects the total deadline and writes no partial audio",
       timeoutMs: 180,
       attemptTimeoutMs: 80,
     }),
-    /超时/,
+    /timed out/i,
   );
   assert.ok(Date.now() - start < 1200);
   assert.ok(m.requests() <= 3);
@@ -214,7 +214,7 @@ test("turn.end without audio and malformed binary frames fail without caching", 
     );
     await assert.rejects(
       synthesizeEdge(config, "test", m.file, m.options),
-      type === "empty" ? /没有返回有效音频/ : /帧长度无效/,
+      type === "empty" ? /no valid audio/i : /frame length/i,
     );
     assert.equal(m.requests(), 3);
     assert.deepEqual(await fs.readdir(path.dirname(m.file)), []);

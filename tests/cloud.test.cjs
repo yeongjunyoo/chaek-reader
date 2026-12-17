@@ -38,7 +38,7 @@ async function setup(t) {
     })),
   );
   for (const id of ["old", "active", "offline", "recent", "unsynced"])
-    await fs.writeFile(path.join(root, id + ".txt"), "正文");
+    await fs.writeFile(path.join(root, id + ".txt"), "본문");
   const library = await new Library(path.join(dir, "user"), { cloud }).init();
   await library.configure(root);
   return { dir, root, library, states, released, cloud };
@@ -90,10 +90,10 @@ test("7 day eviction skips active, offline, recent and unsynced originals", asyn
   assert.deepEqual(released, ["old"]);
   assert.equal(
     (await fs.readFile(path.join(root, "old.txt"))).toString(),
-    "正文",
+    "본문",
   );
-  await assert.rejects(library.release("active"), /关闭/);
-  await assert.rejects(library.release("offline"), /离线/);
+  await assert.rejects(library.release("active"), /close/i);
+  await assert.rejects(library.release("offline"), /offline/i);
 });
 test("different cloud libraries isolate progress, import never edits exporter metadata", async (t) => {
   const { library, root, dir } = await setup(t);

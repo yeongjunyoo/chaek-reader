@@ -1,5 +1,4 @@
-import { t, tm, useLocale } from "./i18n";
-import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { t, tm } from "./i18n";
 import {
   lazy,
   Suspense,
@@ -37,7 +36,6 @@ const Reader = lazy(() =>
   import("./components/Reader").then((module) => ({ default: module.Reader })),
 );
 export default function App() {
-  useLocale();
   const [data, setData] = useState<LibraryData | null>(null);
   const [settings, setSettings] = useState<AppSettings>({
     reading: readingDefaults,
@@ -48,7 +46,7 @@ export default function App() {
   const [settingsTab, setSettingsTab] = useState<string | null>(null);
   const [voices, setVoices] = useState<Voice[]>([]);
   const [message, setMessage] = useState("");
-  const [sync, setSync] = useState(t("正在读取书库…"));
+  const [sync, setSync] = useState(t("Loading library…"));
   const [busy, setBusy] = useState(true);
   const [previewing, setPreviewing] = useState(false);
   const settingsRef = useRef(settings);
@@ -67,8 +65,8 @@ export default function App() {
   }, []);
   const reportSync = useCallback((result: SyncResult) => {
     const text = result.synced
-      ? t("进度已写入云盘文件夹")
-      : result.error || t("进度已在本机保存 · 等待同步");
+      ? t("Progress saved to the cloud folder")
+      : result.error || t("Saved locally · Waiting to sync");
     syncStatus.current = { root: libraryRoot.current, text };
     setSync(text);
   }, []);
@@ -78,7 +76,7 @@ export default function App() {
     setSync(
       value.syncError ||
         (syncStatus.current?.root === value.root && syncStatus.current.text) ||
-        t("已读取 {0} 本图书", [value.books.length]),
+        t("Loaded {0} books", [value.books.length]),
     );
   }, []);
   const refreshing = useRef(false);
@@ -90,7 +88,7 @@ export default function App() {
       applyData(await window.reader.load());
     } catch (e) {
       setMessage(
-        t("无法读取书库：{0}", [e instanceof Error ? e.message : String(e)]),
+        t("Could not load the library: {0}", [e instanceof Error ? e.message : String(e)]),
       );
     } finally {
       refreshing.current = false;
@@ -107,7 +105,7 @@ export default function App() {
       }
     } catch (e) {
       setMessage(
-        t("无法连接书库：{0}", [e instanceof Error ? e.message : String(e)]),
+        t("Could not connect to the library: {0}", [e instanceof Error ? e.message : String(e)]),
       );
     } finally {
       setBusy(false);
@@ -148,7 +146,7 @@ export default function App() {
           loaded = library.value.settings;
         } else
           setMessage(
-            t("书库尚未连接：{0}", [library.reason?.message || library.reason]),
+            t("Library not connected: {0}", [library.reason?.message || library.reason]),
           );
         const found =
           voicesResult.status === "fulfilled" ? voicesResult.value.voices : [];
@@ -202,7 +200,7 @@ export default function App() {
     if (patch.mac) return; // Mode was persisted by the dedicated Mac settings API.
     window.reader
       ?.saveSettings(patch)
-      .catch((e) => setMessage(t("设置未能保存：{0}", [e.message])));
+      .catch((e) => setMessage(t("Could not save settings: {0}", [e.message])));
   }, []);
   const saveBook = useCallback(
     async (
@@ -268,7 +266,7 @@ export default function App() {
         const fresh = await window.reader.load();
         applyData(fresh);
         if (!fresh.books.some((b) => b.id === book.id && b.valid))
-          throw Error(t("书目已改变，请刷新书库"));
+          throw Error(t("The catalog has changed. Please refresh the library."));
         setActive(book.id);
         setMessage("");
       } catch (e) {
@@ -284,7 +282,7 @@ export default function App() {
         if (result) {
           applyData(result.data);
           setMessage(
-            t("已加入 {0} 本图书", [result.imported.length]) +
+            t("Added {0} books", [result.imported.length]) +
               (result.failed.length
                 ? "；" +
                   result.failed.map((f) => `${f.name}：${f.error}`).join("；")
@@ -306,8 +304,8 @@ export default function App() {
         reportSync(result.sync);
         setMessage(
           deleted
-            ? t("已移到最近删除，可随时恢复。Apple Books 中的原书仍保留。")
-            : t("图书已恢复，进度和批注已保留"),
+            ? t("Moved to Recently Deleted. You can restore it at any time. The original in Apple Books is kept.")
+            : t("Book restored with reading progress and annotations"),
         );
       } catch (e) {
         showError(e);
@@ -329,16 +327,16 @@ export default function App() {
       try {
         setMessage(
           action === "release"
-            ? t("正在释放本地空间…")
-            : t("正在更新离线下载…"),
+            ? t("Freeing up local space…")
+            : t("Updating offline download…"),
         );
         if (action === "release") await window.reader.release(id);
         else await window.reader.offline(id, !book?.storage.offline);
         await refresh();
         setMessage(
           action === "release"
-            ? t("已释放本地正文，书籍与进度仍在云端")
-            : t("离线设置已更新"),
+            ? t("Local download removed. The book and progress remain in the cloud.")
+            : t("Offline settings updated"),
         );
       } catch (e) {
         showError(e instanceof Error ? e.message : String(e));
@@ -370,8 +368,8 @@ export default function App() {
         text: language.startsWith("en")
           ? "Open a book, and let the story come to you."
           : language.startsWith("ja")
-            ? t("本を開いて、物語に耳を傾けましょう。")
-            : t("打开一本书，让故事慢慢读给你听。"),
+            ? t("ほんをひらいて、ものがたりにみみをかたむけましょう。")
+            : t("Open a book, and let the story come to you."),
       });
       if (token !== previewGeneration.current) return;
       const player = (preview.current = new Audio(result.url));
@@ -381,13 +379,13 @@ export default function App() {
       player.onended = () => setPreviewing(false);
       player.onerror = () => {
         setPreviewing(false);
-        setMessage(t("试听音频无法播放"));
+        setMessage(t("Could not play the voice preview"));
       };
       await player.play();
     } catch (e) {
       if (token !== previewGeneration.current) return;
       setMessage(
-        t("试听失败：{0}", [e instanceof Error ? e.message : String(e)]),
+        t("Preview failed: {0}", [e instanceof Error ? e.message : String(e)]),
       );
       setPreviewing(false);
     }
@@ -396,24 +394,19 @@ export default function App() {
   useEffect(() => {
     if (active && data && !data.books.some((b) => b.id === active)) {
       setActive(null);
-      setMessage(t("这本书已在其他设备删除，可在最近删除中恢复。"));
+      setMessage(t("This book was deleted on another device. Restore it from Recently Deleted."));
     }
   }, [active, data]);
   return (
     <>
-      {!data || settings.mac?.mode === "sync" ? (
-        <div className="welcome-language">
-          <LanguageSwitcher />
-        </div>
-      ) : null}
       <UpdateNotice onOpen={() => setSettingsTab("updates")} />
       {settings.mac?.mode === "sync" ? (
         <main className="sync-dashboard">
-          <h1>{t("Books+ · Apple Books 同步")}</h1>
-          <p>{t("关闭此窗口后继续在菜单栏同步。")}</p>
+          <h1>{t("Chaek · Apple Books Sync")}</h1>
+          <p>{t("Sync continues in the menu bar after closing this window.")}</p>
           <div className="connection">
-            <span>{data?.root || t("尚未连接书库")}</span>
-            <button onClick={choose}>{t("更改云盘书库…")}</button>
+            <span>{data?.root || t("No library connected")}</span>
+            <button onClick={choose}>{t("Change cloud library…")}</button>
           </div>
           <MacSync
             onError={showError}
@@ -425,7 +418,7 @@ export default function App() {
           fallback={
             <main className="welcome-screen">
               <LoaderCircle className="spin" />
-              <p>{t("正在打开阅读器…")}</p>
+              <p>{t("Opening reader…")}</p>
             </main>
           }
         >
@@ -462,11 +455,11 @@ export default function App() {
           <div className="welcome-icon">
             <BookOpen size={48} />
           </div>
-          <h1>{t("Books+ · 接着读。")}</h1>
+          <h1>{t("Chaek · Keep reading.")}</h1>
           <p>
-            {t("连接云端书库，")}
+            {t("Connect your cloud library.")}
             <br />
-            {t("在 Mac 和 Windows 接着读，也可以听。")}
+            {t("Read and listen across Mac and Windows.")}
           </p>
           {busy ? (
             <LoaderCircle className="spin" size={28} />
@@ -477,15 +470,15 @@ export default function App() {
               disabled={!window.reader}
             >
               <FolderOpen size={17} />
-              {t("选择云端书库文件夹")}
+              {t("Choose cloud library folder")}
             </button>
           )}
           {!window.reader ? (
             <p className="help">
-              {t("这是桌面应用。请运行 npm run dev，或打开打包后的 Books+。")}
+              {t("This is a desktop app. Run npm run dev or open the packaged Chaek app.")}
             </p>
           ) : null}
-          <small>{t("多格式阅读 · 云端进度 · 神经语音 · 桌面字幕")}</small>
+          <small>{t("Multiple formats · Cloud progress · Neural voices · Desktop subtitles")}</small>
         </main>
       )}
       {settingsTab ? (
@@ -508,7 +501,7 @@ export default function App() {
         <div className="toast" role="status">
           <AlertCircle size={18} />
           <p>{tm(message)}</p>
-          <IconButton label={t("关闭提示")} onClick={() => setMessage("")}>
+          <IconButton label={t("Dismiss notification")} onClick={() => setMessage("")}>
             <X size={16} />
           </IconButton>
         </div>
@@ -516,7 +509,7 @@ export default function App() {
       {previewing ? (
         <div className="preview-status" role="status">
           <LoaderCircle size={14} className="spin" />
-          {t("正在试听声音")}
+          {t("Playing voice preview")}
           <button
             onClick={() => {
               preview.current?.pause();
@@ -524,7 +517,7 @@ export default function App() {
               setPreviewing(false);
             }}
           >
-            {t("停止")}
+            {t("Stop")}
           </button>
         </div>
       ) : null}

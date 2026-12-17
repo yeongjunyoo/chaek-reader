@@ -1,18 +1,18 @@
-const RELEASES = "https://github.com/EveningStudy/books-plus/releases/latest";
+const RELEASES = "https://github.com/yeongjunyoo/chaek-reader/releases/latest";
 const API =
-  "https://api.github.com/repos/EveningStudy/books-plus/releases/latest";
+  "https://api.github.com/repos/yeongjunyoo/chaek-reader/releases/latest";
 const semver = require("semver");
 function updateError(error) {
   const message = String(error?.message || error);
   if (/sha-?512|checksum/i.test(message))
-    return "更新文件校验失败，请重新下载。";
+    return "Update verification failed. Download it again.";
   if (
     /Cannot find latest.*\.yml|ERR_UPDATER_CHANNEL_FILE_NOT_FOUND/i.test(
       message,
     )
   )
-    return "正式更新源尚未就绪，请稍后重试或前往发布页下载。";
-  return "无法完成更新，请检查网络后重试，或前往发布页下载。";
+    return "The update feed is not ready. Try again later or download from the releases page.";
+  return "Could not update. Check your network and retry, or download from the releases page.";
 }
 
 // Dependencies are injected so failure, download and restart ordering can be tested.
@@ -99,7 +99,7 @@ class Updates {
           signal: AbortSignal.timeout(20000),
           headers: { Accept: "application/vnd.github+json" },
         });
-        if (!response.ok) throw Error(`更新服务器返回 HTTP ${response.status}`);
+        if (!response.ok) throw Error(`Update server returned HTTP ${response.status}`);
         const release = await response.json();
         const version = semver.valid(
           String(release.tag_name || "").replace(/^v/, ""),
@@ -110,7 +110,7 @@ class Updates {
           release.draft ||
           release.prerelease
         )
-          throw Error("更新信息无效");
+          throw Error("Invalid update information");
         this.set({
           phase: semver.gt(version, this.state.currentVersion)
             ? "available"
@@ -124,13 +124,13 @@ class Updates {
     return this.status();
   }
   async download() {
-    if (!this.updater) throw Error("此版本请前往发布页下载更新");
+    if (!this.updater) throw Error("Download updates for this edition from the releases page");
     if (this.downloading) return this.downloading;
     if (
       !["available", "error"].includes(this.state.phase) ||
       !this.state.version
     )
-      throw Error("请先检查更新");
+      throw Error("Check for updates first");
     this.set({ phase: "downloading", percent: 0, error: undefined });
     this.downloading = this.updater
       .downloadUpdate()
@@ -146,7 +146,7 @@ class Updates {
   }
   requestInstall() {
     if (this.state.phase !== "downloaded" || !this.updater)
-      throw Error("更新尚未下载完成");
+      throw Error("The update has not finished downloading");
     this.installRequested = true;
   }
   applyInstall() {

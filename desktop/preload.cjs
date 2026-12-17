@@ -5,9 +5,6 @@ const on = (name, fn) => {
   return () => ipcRenderer.removeListener(name, listener);
 };
 contextBridge.exposeInMainWorld("reader", {
-  getLocale: () => ipcRenderer.invoke("locale:get"),
-  setLocale: (language) => ipcRenderer.invoke("locale:set", language),
-  onLocaleChange: (fn) => on("locale:changed", fn),
   updateStatus: () => ipcRenderer.invoke("updates:status"),
   checkUpdates: () => ipcRenderer.invoke("updates:check"),
   downloadUpdate: () => ipcRenderer.invoke("updates:download"),

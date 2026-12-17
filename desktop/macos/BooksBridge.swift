@@ -159,9 +159,9 @@ func inspectCloud(_ request: String) throws {
 }
 func releaseCloud(_ file: String) throws {
     let url = URL(fileURLWithPath: file), status = try cloudStatus(url)
-    guard status["supported"] as? Bool == true else { throw NSError(domain: "此云盘请使用客户端的移除下载功能", code: 15) }
+    guard status["supported"] as? Bool == true else { throw NSError(domain: "Use the cloud client to remove downloads for this provider", code: 15) }
     if status["state"] as? String == "cloud" { emit(status); return }
-    guard status["synced"] as? Bool == true else { throw NSError(domain: "文件尚未上传完成或存在冲突，暂不释放", code: 16) }
+    guard status["synced"] as? Bool == true else { throw NSError(domain: "The file has not finished uploading or has conflicts; keep the local download", code: 16) }
     try fm.evictUbiquitousItem(at: url)
     emit(try cloudStatus(url))
 }

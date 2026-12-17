@@ -16,50 +16,50 @@ function arrow(x1, y1, x2, y2, both = false) {
 function save(name, title, subtitle, body, h = 540) {
   fs.writeFileSync(
     path.join(dir, name + ".svg"),
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${h}" viewBox="0 0 1200 ${h}" role="img" aria-labelledby="title desc"><title id="title">${esc(title)}</title><desc id="desc">${esc(subtitle)}</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ec842e"/></marker><marker id="back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10Z" fill="#ec842e"/></marker></defs><rect width="1200" height="${h}" rx="24" fill="#f6f7f3"/><g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">${text(40, 55, title, 29, "#263a41", 600)}${text(40, 91, subtitle, 17, "#63736f")}${body}${text(40, h - 22, "BOOKS+  /  0.5.0 文档示意", 12, "#7d8883", 500)}</g></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${h}" viewBox="0 0 1200 ${h}" role="img" aria-labelledby="title desc"><title id="title">${esc(title)}</title><desc id="desc">${esc(subtitle)}</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ec842e"/></marker><marker id="back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10Z" fill="#ec842e"/></marker></defs><rect width="1200" height="${h}" rx="24" fill="#f6f7f3"/><g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">${text(40, 55, title, 29, "#263a41", 600)}${text(40, 91, subtitle, 17, "#63736f")}${body}${text(40, h - 22, "CHAEK  /  0.1.0 DOCUMENTATION DIAGRAM", 12, "#7d8883", 500)}</g></svg>`,
   );
 }
 save(
   "sync-overview",
-  "一份云端书库，Windows 与 Mac 接着读",
-  "Books+ 负责保存与合并；云盘客户端负责把文件送到另一台电脑。",
+  "One cloud library across Windows and Mac",
+  "Chaek saves and merges reading data; your cloud client transfers it between computers.",
   box(
     40,
     135,
     305,
     205,
-    "Windows · Books+",
-    ["导入、阅读、书签与批注", "保存本机备份", "写入本地同步目录"],
+    "Windows · Chaek",
+    ["Import, read, bookmark and annotate", "Keep local backups", "Write to the local sync folder"],
     "#ffffff",
-    "01 / 阅读端",
+    "01 / READER",
   ) +
     box(
       447,
       135,
       306,
       205,
-      "同一份云端书库",
+      "The same cloud library",
       [
-        "正文 + 书目 + 小封面",
-        "reader-state 阅读记录",
+        "Books + catalog + small covers",
+        "reader-state reading records",
         "iCloud / OneDrive / Google Drive",
       ],
       "#fff4e8",
-      "02 / 由云盘客户端传输",
+      "02 / CLOUD CLIENT TRANSFER",
     ) +
     box(
       855,
       135,
       305,
       205,
-      "macOS · Books+",
+      "macOS · Chaek",
       [
-        "连接同一书库的本地副本",
-        "读取到达本机的新记录",
-        "点「接着读」恢复位置",
+        "Connect a local copy of the library",
+        "Read new records as they arrive",
+        "Choose Continue reading to resume",
       ],
       "#ffffff",
-      "03 / 另一阅读端",
+      "03 / ANOTHER READER",
     ) +
     arrow(356, 233, 435, 233, true) +
     arrow(765, 233, 843, 233, true) +
@@ -68,9 +68,9 @@ save(
       375,
       1120,
       108,
-      "可选：Mac 的 Apple Books 桥",
+      "Optional: Apple Books bridge on Mac",
       [
-        "导出无 DRM EPUB / PDF 与记录；同修订 EPUB 位置可尝试回写，需留意页面对齐。",
+        "Export DRM-free EPUB / PDF files and records; matching EPUB revisions can update positions with page alignment checks.",
       ],
       "#eaf0eb",
     ),
@@ -78,37 +78,37 @@ save(
 );
 save(
   "delete-restore",
-  "删除与恢复：发生了什么？",
-  "所有参与设备需使用 0.5.0；旧版客户端不会隐藏删除状态。",
+  "Delete and restore: what happens?",
+  "Use Chaek 0.1.0 on every device; older clients may not hide deleted books.",
   box(
     40,
     140,
     325,
     200,
-    "活动书库",
-    ["书籍出现在书库中", "进度、书签与批注可继续使用"],
+    "Active library",
+    ["Books appear in the library", "Progress, bookmarks and annotations remain available"],
     "#ffffff",
-    "01 / 正常阅读",
+    "01 / NORMAL READING",
   ) +
     box(
       438,
       140,
       325,
       200,
-      "最近删除",
-      ["删除状态随书库同步", "原文件与阅读记录保留"],
+      "Recently Deleted",
+      ["Deletion state syncs with the library", "Original files and reading records are kept"],
       "#fff4e8",
-      "02 / 删除图书并确认",
+      "02 / DELETE AND CONFIRM",
     ) +
     box(
       835,
       140,
       325,
       200,
-      "恢复到书库",
-      ["点更多选项 → 恢复图书", "恢复状态也会同步"],
+      "Restore to the library",
+      ["More options → Restore book", "Restoration also syncs"],
       "#ffffff",
-      "03 / 随时恢复",
+      "03 / RESTORE ANY TIME",
     ) +
     arrow(377, 240, 425, 240) +
     arrow(775, 240, 823, 240) +
@@ -117,9 +117,9 @@ save(
       380,
       1120,
       112,
-      "需要节省磁盘空间？",
+      "Need to save disk space?",
       [
-        "使用「释放本地空间」或云盘客户端的按需下载功能。删除书目不释放正文，也不删除 Apple Books 原书。",
+        "Use Free up local space or your cloud client's on-demand downloads. Deleting a catalog entry does not remove book content or Apple Books originals.",
       ],
       "#eaf0eb",
     ),
@@ -127,15 +127,15 @@ save(
 );
 save(
   "update-flow",
-  "从检查更新，到继续阅读",
-  "下载完成后由你确认安装；安装前会保存阅读进度。",
+  "From update check to continued reading",
+  "You confirm installation after download; reading progress is saved first.",
   box(
     40,
     145,
     248,
     180,
-    "检查版本",
-    ["设置 → 软件更新", "可关闭自动检查"],
+    "Check the version",
+    ["Settings → Updates", "Automatic checks are optional"],
     "#ffffff",
     "01 / CHECK",
   ) +
@@ -144,8 +144,8 @@ save(
       145,
       248,
       180,
-      "下载与校验",
-      ["手动下载或自动下载", "校验失败拒绝安装"],
+    "Download and verify",
+    ["Manual or automatic download", "Checksum failure blocks installation"],
       "#ffffff",
       "02 / DOWNLOAD",
     ) +
@@ -154,8 +154,8 @@ save(
       145,
       248,
       180,
-      "保存并重启",
-      ["确认安装", "等待保存后退出"],
+    "Save and restart",
+    ["Confirm installation", "The app exits after saving"],
       "#fff4e8",
       "03 / INSTALL",
     ) +
@@ -164,8 +164,8 @@ save(
       145,
       250,
       180,
-      "继续阅读",
-      ["重新打开新版", "保留配置与阅读记录"],
+    "Continue reading",
+    ["Reopen the new version", "Settings and reading records are kept"],
       "#ffffff",
       "04 / READ",
     ) +
@@ -179,8 +179,8 @@ save(
       130,
       "Windows",
       [
-        "安装版可应用更新；便携版更新转为安装版。",
-        "首次从无更新器的旧版升级，需手动安装。",
+        "Installed builds apply updates; portable builds migrate to installed builds.",
+        "Upgrading from an older build without an updater requires manual installation.",
       ],
       "#eaf0eb",
     ) +
@@ -189,10 +189,10 @@ save(
       365,
       545,
       130,
-      "macOS 候选包",
+      "macOS candidate builds",
       [
-        "当前本地签名包只检查版本 / 打开发布页。",
-        "自动安装需 Developer ID 与正式发布配置。",
+        "Locally signed builds only check versions and open the releases page.",
+        "Automatic installation requires Developer ID and production signing.",
       ],
       "#eaf0eb",
     ),
@@ -200,42 +200,42 @@ save(
 );
 save(
   "data-locations",
-  "哪些数据同步？哪些留在本机？",
-  "不要将 Books+ 的整个应用配置目录放进云盘。",
+  "Which data syncs, and what stays local?",
+  "Do not place Chaek's entire application configuration directory in cloud storage.",
   box(
     40,
     145,
     535,
     260,
-    "云端书库",
+    "Cloud library",
     [
-      "正文原文件与附属图片",
-      "书目、分类、小封面",
-      "阅读位置、书签、批注与删除状态",
-      "每台设备只写自己的阅读快照",
+      "Original book files and companion images",
+      "Catalog, collections and small covers",
+      "Reading positions, bookmarks, annotations and deletion state",
+      "Each device writes only its own reading snapshot",
     ],
     "#fff4e8",
-    "共享 / 云盘客户端传输",
+    "SHARED / CLOUD CLIENT TRANSFER",
   ) +
     box(
       625,
       145,
       535,
       260,
-      "每台电脑的本机数据",
-      [
-        "配置与独立设备身份",
-        "尚待写入云盘的进度备份",
-        "语音模型、音频、转换与封面缓存",
-        "窗口位置、离线固定与已观察状态",
-      ],
-      "#ffffff",
-      "独立 / 不上传",
+    "Local data on each computer",
+    [
+      "Configuration and independent device identity",
+      "Progress backups waiting to reach the cloud folder",
+      "Voice models, audio, conversion and cover caches",
+      "Window positions, offline pins and observed state",
+    ],
+    "#ffffff",
+    "INDEPENDENT / NOT UPLOADED",
     ) +
     text(
       42,
       458,
-      "「已写入云盘文件夹」表示本地写入完成；是否已上传，请同时查看云盘客户端。",
+      "Saved to the cloud folder means the local write completed; check your cloud client for upload status.",
       20,
       "#53646a",
     ),

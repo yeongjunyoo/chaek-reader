@@ -103,7 +103,7 @@ onMessage(({ id, model, dir, text, voice, rate, threads, quality, file }) => {
       !Number.isFinite(audio.sampleRate) ||
       audio.sampleRate <= 0
     )
-      throw Error("模型没有生成有效音频，请更换音色或文本语言");
+      throw Error("The model generated no valid audio. Try a different voice or text language.");
     sherpa.writeWave(file, {
       samples: audio.samples,
       sampleRate: audio.sampleRate,

@@ -49,7 +49,7 @@ test("portable migration and download opt-out require explicit download", async 
     await updates.check();
     assert.equal(updates.status().phase, "available");
     assert.equal(counts().downloads, 0);
-    assert.throws(() => updates.requestInstall(), /下载/);
+    assert.throws(() => updates.requestInstall(), /download/i);
     await updates.download();
     assert.equal(updates.status().phase, "downloaded");
   }
@@ -65,7 +65,7 @@ test("failed or corrupt download never installs, retry succeeds", async () => {
   };
   await updates.download();
   assert.equal(updates.status().phase, "error");
-  assert.throws(() => updates.requestInstall(), /下载/);
+  assert.throws(() => updates.requestInstall(), /download/i);
   assert.equal(counts().installs, 0);
   updater.downloadUpdate = good;
   await updates.download();
@@ -92,7 +92,7 @@ test("manual checks reject malformed, prerelease and failed server responses, ne
       fetchRelease: async () => response,
     });
     assert.equal((await updates.check()).phase, expected);
-    await assert.rejects(updates.download(), /发布页/);
+    await assert.rejects(updates.download(), /releases page/i);
   }
 });
 test("development and portable mode are detected without installing or altering profiles", async () => {
@@ -118,7 +118,7 @@ test("a failed fresh check does not offer a stale release for download", async (
     throw Error("offline");
   };
   assert.equal((await updates.check()).version, undefined);
-  await assert.rejects(updates.download(), /检查更新/);
+  await assert.rejects(updates.download(), /Check for updates/);
 });
 
 test("updater failures expose a bounded user message instead of headers or stack traces", async () => {
@@ -130,7 +130,7 @@ test("updater failures expose a bounded user message instead of headers or stack
     );
   };
   const state = await updates.check();
-  assert.match(state.error, /更新源尚未就绪/);
+  assert.match(state.error, /update feed is not ready/i);
   assert.ok(state.error.length < 100);
   assert.equal(state.error.includes("Headers"), false);
 });

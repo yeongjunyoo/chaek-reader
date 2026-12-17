@@ -99,7 +99,7 @@ async function copyCompanions(source, destination, bytes, format) {
     const image = await localImage(source, ref);
     if (!image) continue;
     total += image.bytes.length;
-    if (total > 80 * 1048576) throw Error("文档附属图片超过 80 MB");
+    if (total > 80 * 1048576) throw Error("Document images exceed 80 MB");
     const dest = path.resolve(path.dirname(destination), image.relative);
     await fs.mkdir(path.dirname(dest), { recursive: true });
     await fs.writeFile(dest, image.bytes, { flag: "wx" });
@@ -119,7 +119,7 @@ function decode(bytes, encoding = "auto") {
 }
 function xmlDocument(source) {
   if (/<!DOCTYPE|<!ENTITY/i.test(source))
-    throw Error("此文档包含不支持的 XML 实体声明");
+    throw Error("This document contains unsupported XML entity declarations");
   return new DOMParser({ onError: () => {} }).parseFromString(
     source,
     "application/xml",
@@ -177,7 +177,7 @@ async function epub(item, sections, assets = [], fixed = false) {
   for (const a of assets) zip.file("OPS/" + a.name, a.bytes, opts);
   zip.file(
     "OPS/nav.xhtml",
-    `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>目录</title></head><body><nav epub:type="toc"><ol>${sections.map((s, i) => `<li><a href="chapter${i}.xhtml">${escape(s.title)}</a></li>`).join("")}</ol></nav></body></html>`,
+    `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc"><ol>${sections.map((s, i) => `<li><a href="chapter${i}.xhtml">${escape(s.title)}</a></li>`).join("")}</ol></nav></body></html>`,
     opts,
   );
   zip.file(
@@ -199,7 +199,7 @@ async function comic(bytes, format, item) {
   const add = (name, data) => {
     total += data.length;
     if (total > 400 * 1048576 || images.length >= 3000)
-      throw Error("漫画归档过大，请拆分后阅读");
+      throw Error("The comic archive is too large. Split it before reading.");
     images.push({ name, bytes: data });
   };
   if (format === "cbz") {
@@ -208,7 +208,7 @@ async function comic(bytes, format, item) {
       if (!entry.dir && valid(entry.name)) {
         const size = entry._data?.uncompressedSize || 0;
         if (size > 30 * 1048576 || total + size > 400 * 1048576)
-          throw Error("漫画图片过大");
+          throw Error("A comic image is too large");
         add(entry.name, await entry.async("nodebuffer"));
       }
   } else
@@ -218,7 +218,7 @@ async function comic(bytes, format, item) {
           const chunks = [];
           if (entry.type === "File" && valid(entry.path)) {
             if (entry.size > 30 * 1048576) {
-              parser.destroy(Error("漫画图片过大"));
+              parser.destroy(Error("A comic image is too large"));
               return;
             }
             entry.on("data", (b) => chunks.push(b));
@@ -237,7 +237,7 @@ async function comic(bytes, format, item) {
       Readable.from(bytes).pipe(parser);
     });
   images.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-  if (!images.length) throw Error("漫画中没有可阅读的 PNG/JPEG/WebP/GIF 图片");
+  if (!images.length) throw Error("No readable PNG/JPEG/WebP/GIF images found in the comic");
   const assets = images.map((a, i) => ({
     name: `image${i}${path.extname(a.name).toLowerCase()}`,
     bytes: a.bytes,
@@ -252,8 +252,8 @@ async function comic(bytes, format, item) {
   return epub(
     item,
     assets.map((a, i) => ({
-      title: `第 ${i + 1} 页`,
-      html: `<img src="${a.name}" alt="第 ${i + 1} 页"/>`,
+      title: `Page ${i + 1}`,
+      html: `<img src="${a.name}" alt="Page ${i + 1}"/>`,
     })),
     assets,
     true,
@@ -356,11 +356,10 @@ class Formats {
         for (const line of text.split(/\r?\n/)) {
           if (
             lines.length &&
-            (/^(第.{1,20}[章节卷回部]|chapter\s+\d+)/i.test(line.trim()) ||
-              length > 30000)
+            (/^chapter\s+\d+/i.test(line.trim()) || length > 30000)
           ) {
             flush();
-            title = line.trim().slice(0, 80) || `第 ${sections.length + 1} 节`;
+            title = line.trim().slice(0, 80) || `Section ${sections.length + 1}`;
           }
           lines.push(line);
           length += line.length;
@@ -376,7 +375,7 @@ class Formats {
           const image = await localImage(file, ref);
           if (image) {
             total += image.bytes.length;
-            if (total > 80 * 1048576) throw Error("文档附属图片超过 80 MB");
+            if (total > 80 * 1048576) throw Error("Document images exceed 80 MB");
             html = html
               .split('"' + ref + '"')
               .join(
@@ -402,7 +401,7 @@ class Formats {
         item,
         sections.length
           ? sections
-          : [{ title: item.title, html: "<p>空白文档</p>" }],
+          : [{ title: item.title, html: "<p>Blank document</p>" }],
       );
     } else if (format === "fb2") {
       const doc = xmlDocument(decode(bytes, settings.textEncoding || "auto")),
@@ -415,7 +414,7 @@ class Formats {
             node.textContent.replace(/\s/g, ""),
             "base64",
           );
-          if (data.length > 15 * 1048576) throw Error("FB2 图片过大");
+          if (data.length > 15 * 1048576) throw Error("An FB2 image is too large");
           const name =
             "image" +
             assets.length +
@@ -472,11 +471,11 @@ class Formats {
       const sections = Array.from(doc.getElementsByTagName("body")).map(
         (node, i) => ({
           title:
-            node.getAttribute("name") || `${item.title}${i ? " · 附注" : ""}`,
+            node.getAttribute("name") || `${item.title}${i ? " · Notes" : ""}`,
           html: render(node),
         }),
       );
-      if (!sections.length) throw Error("FB2 缺少正文");
+      if (!sections.length) throw Error("The FB2 has no body text");
       result = await epub(item, sections, assets);
     } else if (["cbz", "cbt"].includes(format))
       result = await comic(bytes, format, item);
@@ -484,7 +483,7 @@ class Formats {
       const converter = await this.converter(settings.calibrePath);
       if (!converter)
         throw Error(
-          `${format.toUpperCase()} 需要 Calibre 转换组件。请在设置 → 格式支持中选择 ebook-convert 程序`,
+          `${format.toUpperCase()} requires the Calibre converter. Choose ebook-convert in Settings → Formats`,
         );
       const temp = await fs.mkdtemp(
         path.join(os.tmpdir(), "booksplus-convert-"),
@@ -508,13 +507,13 @@ class Formats {
         result = await fs.readFile(dest);
         const zip = await JSZip.loadAsync(result);
         if (!zip.file("META-INF/container.xml"))
-          throw Error("转换结果不是有效 EPUB");
+          throw Error("The converted file is not a valid EPUB");
       } catch (e) {
-        throw Error("转换失败：" + String(e.stderr || e.message).slice(-1200));
+        throw Error("Conversion failed: " + String(e.stderr || e.message).slice(-1200));
       } finally {
         await fs.rm(temp, { recursive: true, force: true });
       }
-    } else throw Error("尚不支持此文件格式：" + format);
+    } else throw Error("Unsupported file format: " + format);
     await fs.mkdir(this.dir, { recursive: true });
     const tmp = output + "." + crypto.randomUUID() + ".tmp";
     await fs.writeFile(tmp, result);

@@ -20,7 +20,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
     if (prefix === "GoogleDrive-") {
       const children = await fs.readdir(parent);
       const drive = children.find((n) =>
-        ["My Drive", "我的云端硬盘"].includes(n),
+        ["My Drive", "내 드라이브"].includes(n),
       );
       if (!drive) continue;
       parent = path.join(parent, drive);
@@ -31,7 +31,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
   for (const { label, parent } of providers) {
     const root = path.join(
       parent,
-      "BooksPlus Acceptance " + crypto.randomUUID().slice(0, 8),
+      "Chaek Acceptance " + crypto.randomUUID().slice(0, 8),
     );
     const a = await new Library(path.join(local, label + "-a")).init(),
       b = await new Library(path.join(local, label + "-b")).init();
@@ -40,7 +40,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
       await a.configure(root);
       const input = path.join(local, label + ".txt"),
         source = Buffer.from(
-          "Synthetic BooksPlus cloud provider test.\n中文测试。\n",
+          "Synthetic Chaek cloud provider test.\n한국어 테스트입니다.\n",
         );
       await fs.writeFile(input, source);
       const added = await a.import([input]);
@@ -70,7 +70,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
       const restored = await a.load();
       assert.equal(restored.books[0].state.reading.progress, 0.72);
       assert.equal(restored.books[0].state.marks.mark.deleted, true);
-      await assert.rejects(b.release(id), /客户端的移除下载/);
+      await assert.rejects(b.release(id), /remove downloads/i);
       assert.deepEqual(
         await fs.readFile(await b.bookPath(id)),
         source,
@@ -90,7 +90,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
       a.close();
       b.close();
       assert.equal(path.dirname(root), parent);
-      assert.ok(path.basename(root).startsWith("BooksPlus Acceptance "));
+      assert.ok(path.basename(root).startsWith("Chaek Acceptance "));
       await fs.rm(root, { recursive: true, force: true });
     }
   }

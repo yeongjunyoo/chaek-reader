@@ -1,4 +1,4 @@
-import { t, tm, useLocale } from "../i18n";
+import { t, tm } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Check, Trash2, X, LoaderCircle } from "lucide-react";
 import type { ModelInfo, ModelProgress } from "../types";
@@ -9,7 +9,6 @@ export function ModelManager({
   onError: (text: string) => void;
   onUse: (model: ModelInfo) => void;
 }) {
-  useLocale();
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [progress, setProgress] = useState<Record<string, ModelProgress>>({});
   const refresh = useCallback(
@@ -37,11 +36,11 @@ export function ModelManager({
     }
   };
   return (
-    <section className="model-manager" aria-label={t("可下载的本地模型")}>
-      <h3>{t("下载本地模型")}</h3>
+    <section className="model-manager" aria-label={t("Downloadable local models")}>
+      <h3>{t("Download local models")}</h3>
       <p className="help">
         {t(
-          "下载后可断网朗读，无需安装 Python 或配置程序路径。模型保存在此电脑，语音合成不会发送正文到云端。",
+          "Read aloud offline after downloading. No Python or program paths are needed. Models stay on this computer and synthesis does not send book text to the cloud.",
         )}
       </p>
       {models.map((m) => {
@@ -52,8 +51,8 @@ export function ModelManager({
             <div>
               <strong>{t(m.name)}</strong>
               <span>
-                {t("{0}{1} MiB 下载 · {2}", [
-                  m.legacy ? t("已安装的旧模型 · ") : "",
+                {t("{0}{1} MiB download · {2}", [
+                  m.legacy ? t("Installed legacy model · ") : "",
                   Math.round(m.size / 1048576),
                   t(m.license),
                 ])}
@@ -65,15 +64,15 @@ export function ModelManager({
                 <>
                   <button
                     onClick={() => window.reader?.cancelModel(m.id)}
-                    aria-label={t("取消下载 {0}", [t(m.name)])}
+                    aria-label={t("Cancel download of {0}", [t(m.name)])}
                   >
                     <X size={14} />
-                    {t("取消")}
+                    {t("Cancel")}
                   </button>
                   <small>
                     <LoaderCircle size={12} className="spin" />
                     {p.phase === "extracting"
-                      ? t("校验通过，正在解压…")
+                      ? t("Verified. Extracting…")
                       : `${Math.round(((p.received || 0) / Math.max(1, p.total || m.size)) * 100)}%`}
                   </small>
                 </>
@@ -81,7 +80,7 @@ export function ModelManager({
                 <>
                   <button className="model-use" onClick={() => onUse(m)}>
                     <Check size={14} />
-                    {t("使用")}
+                    {t("Use")}
                   </button>
                   <button
                     onClick={() =>
@@ -90,7 +89,7 @@ export function ModelManager({
                         .then(() => refresh())
                         .catch((e) => onError(String(e)))
                     }
-                    aria-label={t("移除模型 {0}", [t(m.name)])}
+                    aria-label={t("Remove model {0}", [t(m.name)])}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -98,7 +97,7 @@ export function ModelManager({
               ) : (
                 <button onClick={() => install(m)}>
                   <Download size={14} />
-                  {t("下载")}
+                  {t("Download")}
                 </button>
               )}
             </div>
@@ -106,24 +105,24 @@ export function ModelManager({
               <progress
                 max={p.total || m.size}
                 value={p.received || 0}
-                aria-label={t("{0} 下载进度", [t(m.name)])}
+                aria-label={t("Download progress for {0}", [t(m.name)])}
               />
             ) : null}
             {p?.phase === "error" ? (
               <p className="model-error" role="status">
-                {t("{0}，可重新下载。", [tm(p.error || "")])}
+                {t("{0}. You can download it again.", [tm(p.error || "")])}
               </p>
             ) : null}
             <div className="model-links">
               <button
                 onClick={() => window.reader?.openModelPage(m.id, "source")}
               >
-                {t("模型来源")}
+                {t("Model source")}
               </button>
               <button
                 onClick={() => window.reader?.openModelPage(m.id, "license")}
               >
-                {t("许可与模型卡")}
+                {t("License and model card")}
               </button>
             </div>
           </article>

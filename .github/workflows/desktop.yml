@@ -26,6 +26,7 @@ jobs:
       - run: npm run build
       - run: npm run test:desktop
       - run: npm run test:i18n
+      - run: npm run test:korean
       - run: npm run test:sources
       - if: runner.os == 'macOS'
         run: npm run package:mac:dmg
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: BooksPlus-${{ runner.os }}-${{ runner.arch }}
+          name: Chaek-${{ runner.os }}-${{ runner.arch }}
           path: |
             release/*.dmg
             release/*.exe

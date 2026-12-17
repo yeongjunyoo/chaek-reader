@@ -135,7 +135,7 @@ test("equal-time conflicts converge and equivalent ISO offsets compare by time",
 test("partial local edits merge newly arrived fields without a preceding library reload", async (t) => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "books-merge-late-"));
   t.after(() => fs.rm(temp, { recursive: true, force: true }));
-  const root = path.join(temp, "Dropbox 中文 Library");
+  const root = path.join(temp, "Dropbox 한국어 Library");
   const mac = await new Library(path.join(temp, "mac")).init();
   await mac.configure(root);
   const input = path.join(temp, "book.txt");
@@ -191,7 +191,7 @@ test("own cloud state recovers after lost local backup; unchanged flush does not
 test("declared revision survives delayed body delivery and corrupt snapshots do not erase progress", async (t) => {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "books-delay-"));
   t.after(() => fs.rm(temp, { recursive: true, force: true }));
-  const root = path.join(temp, "OneDrive 中文");
+  const root = path.join(temp, "OneDrive 한국어");
   await atomicJson(path.join(root, "catalog.json"), {
     version: 2,
     libraryId: "shared",

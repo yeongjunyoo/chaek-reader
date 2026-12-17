@@ -63,8 +63,8 @@ function buildAppleSidecar(
 ) {
   return {
     id,
-    title: asset.ZTITLE || "未命名图书",
-    author: asset.ZAUTHOR || "未知作者",
+    title: asset.ZTITLE || "Untitled book",
+    author: asset.ZAUTHOR || "Unknown author",
     addedAt: appleTime(asset.ZCREATIONDATE) || new Date().toISOString(),
     collections: appleCollections(tables, asset.ZASSETID),
     content: { path: relative, revision: sha256, sha256 },
@@ -113,7 +113,7 @@ function cfiKey(cfi) {
 }
 function deepLink(assetId, cfi) {
   if (!safeId(assetId) || !pointCFI(cfi))
-    throw Error("Apple asset ID 或 EPUB CFI 无效");
+    throw Error("Invalid Apple asset ID or EPUB CFI");
   // Keep CFI grammar; encode URL delimiters that can occur inside CFI assertions.
   return `ibooks://assetid/${assetId}#${pointCFI(cfi).replace(/[%?\s"<>`\u0080-\u{10ffff}]/gu, (c) => encodeURIComponent(c))}`;
 }
@@ -133,17 +133,17 @@ async function epubInfo(bytes) {
         n.startsWith("/") || n.split("/").includes("..") || n.includes("\\"),
     )
   )
-    throw Error("EPUB 含越界路径");
+    throw Error("The EPUB contains a path outside its archive");
   let total = 0;
   for (const name of names) {
     total += zip.files[name]._data?.uncompressedSize || 0;
-    if (total > 512 * 1048576) throw Error("EPUB 解压后超过 512 MB");
+    if (total > 512 * 1048576) throw Error("The EPUB exceeds 512 MB when extracted");
   }
   if (
     (await zip.file("mimetype")?.async("string"))?.trim() !==
     "application/epub+zip"
   )
-    throw Error("EPUB mimetype 无效");
+    throw Error("Invalid EPUB mimetype");
   const container = xml.parse(
     (await zip.file("META-INF/container.xml")?.async("string")) || "",
   );
@@ -151,10 +151,10 @@ async function epubInfo(bytes) {
     "full-path"
   ];
   const opfFile = opfPath && zip.file(opfPath);
-  if (!opfFile) throw Error("EPUB 缺少 OPF");
+  if (!opfFile) throw Error("The EPUB has no OPF package");
   const pkg = xml.parse(await opfFile.async("string")).package;
   const manifest = array(pkg?.manifest?.item);
-  if (!array(pkg?.spine?.itemref).length) throw Error("EPUB 缺少阅读顺序");
+  if (!array(pkg?.spine?.itemref).length) throw Error("The EPUB has no reading order");
   for (const ref of array(pkg.spine.itemref)) {
     const item = manifest.find((i) => i.id === ref.idref);
     if (
@@ -168,7 +168,7 @@ async function epubInfo(bytes) {
         ),
       )
     )
-      throw Error("EPUB 缺少章节正文");
+      throw Error("The EPUB has no chapter content");
   }
   const encryption = zip.file("META-INF/encryption.xml");
   if (encryption) {
@@ -186,13 +186,13 @@ async function epubInfo(bytes) {
           ].includes(a),
       )
     )
-      throw Error("受 DRM 保护的 EPUB 无法同步到阅读器");
+      throw Error("DRM-protected EPUBs cannot be synced to the reader");
   }
   const h = crypto.createHash("sha256");
   for (const name of names) {
     const content = await zip.file(name).async("nodebuffer");
     if (crc32(content) !== zip.file(name)._data.crc32)
-      throw Error("EPUB CRC 校验失败");
+      throw Error("EPUB CRC verification failed");
     h.update(name + "\0" + content.length + "\0");
     h.update(content);
   }
@@ -278,7 +278,7 @@ class NativeBooks {
 }
 async function sourceBook(native, asset, previous) {
   let file = asset.ZPATH;
-  if (!file) throw Error("Apple Books 尚未下载正文");
+  if (!file) throw Error("Apple Books has not downloaded the book yet");
   if (file.startsWith("file:")) file = require("node:url").fileURLToPath(file);
   const description = await native.source(file);
   const signature = hash(JSON.stringify(description));
@@ -286,10 +286,10 @@ async function sourceBook(native, asset, previous) {
     return { ...previous, unchanged: true };
   const ext = path.extname(file).toLowerCase();
   if (![".epub", ".pdf"].includes(ext))
-    throw Error(`Apple Books 导出暂不支持 ${ext || "此格式"}`);
+    throw Error(`Apple Books export does not support ${ext || "this format"} yet`);
   let bytes;
   if (description.directory) {
-    if (ext !== ".epub") throw Error("只支持 EPUB 文件包");
+    if (ext !== ".epub") throw Error("Only EPUB packages are supported");
     const zip = new JSZip();
     const options = {
       date: new Date("2000-01-01T00:00:00Z"),
@@ -310,11 +310,11 @@ async function sourceBook(native, asset, previous) {
   } else bytes = await fs.readFile(file);
   // Never publish a package changed halfway through reading.
   if (signature !== hash(JSON.stringify(await native.source(file))))
-    throw Error("Apple Books 正文正在变化，等待下次同步");
+    throw Error("Apple Books content is changing. Waiting for the next sync.");
   const info =
     ext === ".epub" ? await epubInfo(bytes) : { fingerprint: hash(bytes) };
   if (ext === ".pdf" && bytes.subarray(0, 5).toString() !== "%PDF-")
-    throw Error("PDF 文件无效");
+    throw Error("Invalid PDF file");
   return { ...info, bytes, ext, sourceSignature: signature };
 }
 function readingFor(asset, tables, revision) {
@@ -365,7 +365,7 @@ async function safeCloudPath(root, relative) {
   const file = within(root, relative),
     real = await fs.realpath(file),
     base = await fs.realpath(root);
-  if (!real.startsWith(base + path.sep)) throw Error("云盘文件链接超出书库");
+  if (!real.startsWith(base + path.sep)) throw Error("The cloud file link points outside the library");
   return real;
 }
 async function writeContent(root, relative, bytes) {
@@ -373,13 +373,13 @@ async function writeContent(root, relative, bytes) {
   await ensureCloudDir(root, path.posix.dirname(relative));
   const realParent = await fs.realpath(path.dirname(dest));
   if (!realParent.startsWith((await fs.realpath(root)) + path.sep))
-    throw Error("输出链接超出书库");
+    throw Error("The output link points outside the library");
   try {
     const stat = await fs.lstat(dest);
     if (stat.isSymbolicLink() || !stat.isFile())
-      throw Error("正文目标不是普通文件");
+      throw Error("The content target is not a regular file");
     if (hash(await fs.readFile(dest)) !== hash(bytes))
-      throw Error("不可变正文校验失败");
+      throw Error("Immutable content verification failed");
     return;
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
@@ -406,13 +406,13 @@ async function validateCloudRoot(root) {
       realRoot.startsWith(source + path.sep) ||
       source.startsWith(realRoot + path.sep)
     )
-      throw Error("云端书库必须与 Apple Books 原始容器分开");
+      throw Error("Keep the cloud library separate from Apple Books containers");
   }
 }
 async function ensureCloudDir(root, relative) {
   let current = root;
   for (const component of relative.split("/")) {
-    if (!/^[a-zA-Z0-9_-]+$/.test(component)) throw Error("无效的云盘目录");
+    if (!/^[a-zA-Z0-9_-]+$/.test(component)) throw Error("Invalid cloud folder");
     current = path.join(current, component);
     try {
       await fs.mkdir(current);
@@ -421,7 +421,7 @@ async function ensureCloudDir(root, relative) {
     }
     const stat = await fs.lstat(current);
     if (stat.isSymbolicLink() || !stat.isDirectory())
-      throw Error("云盘目录包含链接或不是文件夹");
+      throw Error("The cloud path is a link or is not a folder");
   }
 }
 class AppleBooksSync {
@@ -585,7 +585,7 @@ class AppleBooksSync {
     const snapshot = await this.native.snapshot();
     if (!snapshot.libraryAvailable)
       throw Error(
-        "无法读取 Apple Books 书库。请在系统设置 → 隐私与安全性 → 完全磁盘访问中允许 Books+，然后重启应用。",
+        "Could not read Apple Books. Allow Chaek in System Settings → Privacy & Security → Full Disk Access, then restart the app.",
       );
     const tables = snapshot.tables;
     const assets = new Map(
@@ -661,7 +661,7 @@ class AppleBooksSync {
         const file = await safeCloudPath(root, book.file),
           bytes = await fs.readFile(file);
         if (book.sha256 && hash(bytes) !== book.sha256)
-          throw Error("云盘正文 SHA-256 校验失败");
+          throw Error("Cloud book SHA-256 verification failed");
         const info = /\.epub$/i.test(file)
           ? await epubInfo(bytes)
           : { fingerprint: hash(bytes) };
@@ -674,10 +674,10 @@ class AppleBooksSync {
         );
         if (allCandidates.length && !candidates.length)
           throw Error(
-            "相同正文的 Apple asset 已映射到另一云书，请检查重复书目",
+            "An Apple asset with this content is already mapped to another cloud book. Check for duplicates.",
           );
         if (candidates.length > 1)
-          throw Error("多个 Apple asset 内容相同，请手动选择映射");
+          throw Error("Multiple Apple assets have identical content. Choose a mapping manually.");
         if (candidates.length === 1) {
           const [assetId, source] = candidates[0];
           state.mappings[id] = {
@@ -697,7 +697,7 @@ class AppleBooksSync {
               id,
               title: book.title,
               error:
-                "已提交导入，尚未确认 Apple asset。请检查 Books 或重试导入。",
+                "Import submitted but no Apple asset has been confirmed. Check Books or retry the import.",
             });
           continue;
         }
@@ -723,7 +723,7 @@ class AppleBooksSync {
         )
           continue;
         const existing = cloudBooks.get(assetId);
-        if (existing) throw Error("Apple asset ID 与已有云书冲突，请手动映射");
+        if (existing) throw Error("The Apple asset ID conflicts with an existing cloud book. Map it manually.");
         const full = source.bytes
           ? source
           : await sourceBook(this.native, asset, null);
@@ -782,7 +782,7 @@ class AppleBooksSync {
         devices.push(await json(path.join(folder, name)));
       } catch (e) {
         this.status.issues.push({
-          error: `同步快照 ${name}: ${e.cause?.message || e.message}`,
+          error: `Sync snapshot ${name}: ${e.cause?.message || e.message}`,
         });
       }
     }
@@ -804,7 +804,7 @@ class AppleBooksSync {
           const relative = `content/${id}/${mapping.revision}${source.ext}`;
           const filePath = await safeCloudPath(root, relative);
           if (hash(await fs.readFile(filePath)) !== mapping.revision)
-            throw Error("不可变正文校验失败");
+            throw Error("Immutable content verification failed");
           const rebuilt = buildAppleSidecar(
             id,
             asset,
@@ -841,9 +841,9 @@ class AppleBooksSync {
           const file = path.join(root, "catalog/extra", id + ".json"),
             sidecar = await json(file);
           if (sidecar.book?.appleBooks?.publisherDeviceId !== state.deviceId)
-            throw Error("书目发布者已改变，已暂停此映射；请重新核对书目所有权");
-          sidecar.book.title = asset.ZTITLE || "未命名图书";
-          sidecar.book.author = asset.ZAUTHOR || "未知作者";
+            throw Error("The catalog publisher changed. This mapping is paused; check catalog ownership again.");
+          sidecar.book.title = asset.ZTITLE || "Untitled book";
+          sidecar.book.author = asset.ZAUTHOR || "Unknown author";
           sidecar.book.collections = appleCollections(tables, mapping.assetId);
           await publishJson(file, sidecar);
         }
@@ -854,7 +854,7 @@ class AppleBooksSync {
         ) {
           // Auto-publish a new Apple revision only for the sidecar we own.
           if (!mapping.published || revision !== mapping.revision)
-            throw Error("正文修订已改变，已停止位置回写；请重新核对映射");
+            throw Error("The content revision changed. Position updates are stopped; check the mapping again.");
           const full = source.bytes
               ? source
               : await sourceBook(this.native, asset, null),
@@ -971,7 +971,7 @@ class AppleBooksSync {
                 id,
                 title: book.title,
                 error:
-                  "Books 尚未确认目标位置；保留待确认回写，暂停此书进度导出。可在设置中检查、重试或取消。",
+                  "Books has not confirmed the target position. The update remains pending and progress export is paused for this book. Check, retry or cancel in settings.",
               });
             continue;
           }
@@ -989,13 +989,13 @@ class AppleBooksSync {
         )
           continue;
         if (incoming.contentRevision !== revision)
-          throw Error("云端进度修订不一致，无法回写旧位置");
+          throw Error("The cloud progress revision does not match. An old position cannot be applied.");
         if (!/\.epub$/i.test(book.file) || !pointCFI(incoming.cfi)) {
           this.status.issues.push({
             id,
             title: book.title,
             error:
-              "Apple Books 位置回写需要同修订 EPUB 的有效 CFI；PDF/百分比仅导出。",
+              "Updating Apple Books requires a valid CFI from the same EPUB revision. PDF and percentage progress are export-only.",
           });
           continue;
         }
@@ -1009,7 +1009,7 @@ class AppleBooksSync {
             id,
             title: book.title,
             error:
-              "有新的云端阅读位置。开启“自动回写位置”或点“在 Books 中继续”。",
+              "A new cloud reading position is available. Enable automatic position updates or choose “Continue in Books”.",
           });
           continue;
         }
@@ -1018,7 +1018,7 @@ class AppleBooksSync {
             id,
             title: book.title,
             error:
-              "Books 正在前台阅读，已暂缓自动跳转；离开 Books 后应用新位置，或点“在 Books 中继续”。",
+              "Books is being used in the foreground, so automatic navigation is paused. Switch away to apply the new position, or choose “Continue in Books”.",
           });
           continue;
         }
@@ -1035,7 +1035,7 @@ class AppleBooksSync {
     }
     for (const error of catalog.errors || []) {
       if (
-        ![...repairedIds].some((id) => error.startsWith(`书目文件 ${id}.json:`))
+        ![...repairedIds].some((id) => error.startsWith(`Catalog file ${id}.json:`))
       )
         this.status.issues.push({ error });
     }
@@ -1084,25 +1084,25 @@ class AppleBooksSync {
   }
   async performAction(action, id, assetId) {
     if (this.boundRoot !== this.library.config.root)
-      throw Error("书库已改变，请先重新同步");
-    if (!this.stateFile || !this.state) throw Error("请先连接书库并运行同步");
+      throw Error("The library changed. Sync again first.");
+    if (!this.stateFile || !this.state) throw Error("Connect a library and run sync first");
     if (action === "retry-import") delete this.state.imports[id];
     else if (action === "cancel" || action === "retry" || action === "accept") {
       const mapping = this.state.mappings[id];
-      if (!mapping?.pending) throw Error("没有待确认的位置");
+      if (!mapping?.pending) throw Error("No position is awaiting confirmation");
       let verified;
       if (action !== "cancel") verified = await this.verifyMapping(id, mapping);
       if (action === "retry")
         await this.native.jump(mapping.assetId, mapping.pending.reading.cfi);
       else if (action === "accept") {
         const pending = mapping.pending;
-        if (!pending.observed) throw Error("尚无 Books 保存的位置");
+        if (!pending.observed) throw Error("Books has not saved a position yet");
         if (
           readingKey(
             readingFor(verified.asset, verified.tables, mapping.revision),
           ) !== readingKey(pending.observed)
         )
-          throw Error("Books 位置又有变化，请先立即同步并重新核对");
+          throw Error("The Books position changed again. Sync now and check it again.");
         this.state.device.books[id].reading = {
           ...pending.reading,
           source: "apple-books-user-confirmed",
@@ -1117,7 +1117,7 @@ class AppleBooksSync {
       }
     } else if (action === "continue") {
       const mapping = this.state.mappings[id];
-      if (!mapping) throw Error("尚未映射到 Apple Books");
+      if (!mapping) throw Error("Not mapped to Apple Books yet");
       const { devices: remote } = await readDevices(this.library.config.root);
       const reading = mergeDevices(remote)[id]?.reading;
       if (
@@ -1125,12 +1125,12 @@ class AppleBooksSync {
         reading.contentRevision !== mapping.revision ||
         !pointCFI(reading.cfi)
       )
-        throw Error("没有同修订的 EPUB 位置");
+        throw Error("No EPUB position for the same revision");
       const book = (
         await this.library.catalog(this.library.config.root)
       ).raw.find((b) => b.asset_id === id);
       if (!book || (book.revision || book.sha256) !== mapping.revision)
-        throw Error("云书正文修订已改变，请重新核对映射");
+        throw Error("The cloud book revision changed. Check the mapping again.");
       const asset = array(
         (await this.native.snapshot()).tables.ZBKLIBRARYASSET,
       ).find((a) => a.ZASSETID === mapping.assetId);
@@ -1139,7 +1139,7 @@ class AppleBooksSync {
         (await sourceBook(this.native, asset, null)).fingerprint !==
           mapping.fingerprint
       )
-        throw Error("Apple Books 正文已改变");
+        throw Error("Apple Books content changed");
       mapping.pending = {
         reading,
         at: Date.now(),
@@ -1148,32 +1148,32 @@ class AppleBooksSync {
       await atomicJson(this.stateFile, this.state);
       await this.native.jump(mapping.assetId, reading.cfi);
     } else if (action === "map") {
-      if (!safeId(id) || !safeId(assetId)) throw Error("映射 ID 无效");
+      if (!safeId(id) || !safeId(assetId)) throw Error("Invalid mapping ID");
       const book = (
         await this.library.catalog(this.library.config.root)
       ).raw.find((b) => b.asset_id === id);
-      if (!book) throw Error("未知云端书籍");
+      if (!book) throw Error("Unknown cloud book");
       const bytes = await fs.readFile(
         await safeCloudPath(this.library.config.root, book.file),
       );
       if (book.sha256 && hash(bytes) !== book.sha256)
-        throw Error("云盘 SHA 校验失败");
+        throw Error("Cloud SHA verification failed");
       const info = /\.epub$/i.test(book.file)
         ? await epubInfo(bytes)
         : { fingerprint: hash(bytes) };
       const asset = array(
         (await this.native.snapshot()).tables.ZBKLIBRARYASSET,
       ).find((a) => a.ZASSETID === assetId);
-      if (!asset) throw Error("未知 Apple asset");
+      if (!asset) throw Error("Unknown Apple asset");
       const source = await sourceBook(this.native, asset, null);
       if (info.fingerprint !== source.fingerprint)
-        throw Error("正文不一致，不能映射或套用旧 CFI");
+        throw Error("Content does not match. It cannot be mapped or use the old CFI.");
       if (
         Object.entries(this.state.mappings).some(
           ([otherId, m]) => otherId !== id && m.assetId === assetId,
         )
       )
-        throw Error("此 Apple asset 已映射到另一云书");
+        throw Error("This Apple asset is already mapped to another cloud book");
       this.state.mappings[id] = {
         assetId,
         revision: book.revision || book.sha256,
@@ -1181,7 +1181,7 @@ class AppleBooksSync {
         identifier: source.identifier,
       };
       delete this.state.imports[id];
-    } else throw Error("未知同步操作");
+    } else throw Error("Unknown sync operation");
     await atomicJson(this.stateFile, this.state);
   }
   async verifyMapping(id, mapping) {
@@ -1189,13 +1189,13 @@ class AppleBooksSync {
     const book = (await this.library.catalog(root)).raw.find(
       (b) => b.asset_id === id,
     );
-    if (!book) throw Error("云端书籍已不存在");
+    if (!book) throw Error("The cloud book no longer exists");
     const file = await safeCloudPath(root, book.file),
       stat = await fs.stat(file);
     const revision =
       book.revision || book.sha256 || `${stat.size}:${stat.mtimeMs}`;
     if (revision !== mapping.revision)
-      throw Error("正文修订已改变，请重新核对映射");
+      throw Error("The content revision changed. Check the mapping again.");
     const snapshot = await this.native.snapshot();
     const asset = array(snapshot.tables.ZBKLIBRARYASSET).find(
       (a) => a.ZASSETID === mapping.assetId,
@@ -1205,7 +1205,7 @@ class AppleBooksSync {
       (await sourceBook(this.native, asset, null)).fingerprint !==
         mapping.fingerprint
     )
-      throw Error("Apple Books 正文已改变，请重新核对映射");
+      throw Error("Apple Books content changed. Check the mapping again.");
     return { asset, tables: snapshot.tables };
   }
 }

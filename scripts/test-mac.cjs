@@ -19,7 +19,7 @@ const assert = require("node:assert/strict");
   const app = await electron.launch({
     executablePath: path.resolve(
       process.env.BOOKSPLUS_TEST_APP ||
-        `release/${process.arch === "arm64" ? "mac-arm64" : "mac"}/Books+.app/Contents/MacOS/Books+`,
+        `release/${process.arch === "arm64" ? "mac-arm64" : "mac"}/Chaek.app/Contents/MacOS/Chaek`,
     ),
     env: {
       ...process.env,
@@ -55,7 +55,7 @@ const assert = require("node:assert/strict");
       }),
     );
     await win.waitForFunction(() =>
-      document.body.textContent.includes("关闭此窗口后继续在菜单栏同步"),
+      document.body.textContent.includes("Sync continues in the menu bar after closing this window"),
     );
     assert.equal(await app.evaluate(({ app }) => app.dock.isVisible()), false);
     console.log("sync-only Dock hidden");
@@ -74,7 +74,7 @@ const assert = require("node:assert/strict");
           engine: "neural",
           modelId: v.modelId,
           voice: v.id,
-          text: "Books Plus is running as a Mac application.",
+          text: "Chaek is running as a Mac application.",
           rate: 1,
           pitch: 0,
           threads: 2,
@@ -94,7 +94,7 @@ const assert = require("node:assert/strict");
       const result = await window.reader.synthesize({
         engine: "native",
         voice: voice.id,
-        text: "Books Plus on Mac.",
+        text: "Chaek on Mac.",
         rate: 1,
         pitch: 0,
       });
@@ -169,7 +169,7 @@ const assert = require("node:assert/strict");
     await app.evaluate(({ app }) => app.emit("second-instance"));
     const reopened = await app.firstWindow();
     await reopened.waitForFunction(() =>
-      document.body.textContent.includes("Mac 运行模式"),
+      document.body.textContent.includes("Mac mode"),
     );
     console.log("menu-only dashboard reopened");
     await reopened.evaluate(() =>

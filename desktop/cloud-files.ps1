@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 Add-Type -TypeDefinition @'
@@ -30,9 +30,9 @@ public static class ReaderCloud {
     return s;
   }
   public static Status Change(string path,string action,bool pin) {
-    var s=Inspect(path);if(!s.supported)throw new Exception("此文件不是支持按需下载的云占位文件；请在云盘客户端管理本地空间");
+    var s=Inspect(path);if(!s.supported)throw new Exception("This file is not a cloud placeholder with on-demand download support; manage local storage in the cloud client");
     if(action=="release" && s.state=="cloud")return s;
-    if(action=="release" && (!s.synced||s.pinned))throw new Exception(s.pinned?"此文件已在云盘客户端固定离线，请先取消固定":"云盘尚未确认文件已同步，暂不释放");
+    if(action=="release" && (!s.synced||s.pinned))throw new Exception(s.pinned?"This file is pinned offline in the cloud client; unpin it first":"The cloud client has not confirmed that this file is synced; keep the local download");
     IntPtr h;var hr=CfOpenFileWithOplock(path,3,out h);if(hr<0)Marshal.ThrowExceptionForHR(hr);
     try{
       hr=action=="pin"?CfSetPinState(h,pin?1:2,0,IntPtr.Zero):CfDehydratePlaceholder(h,0,-1,0,IntPtr.Zero);

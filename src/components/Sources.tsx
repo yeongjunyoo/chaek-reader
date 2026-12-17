@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FolderPlus, FolderOpen } from "lucide-react";
-import { t, tm, useLocale } from "../i18n";
+import { t, tm } from "../i18n";
 import type { LibraryData } from "../types";
 
 export function Sources({
@@ -12,7 +12,6 @@ export function Sources({
   onData: (data: LibraryData) => void;
   onError: (message: string) => void;
 }) {
-  useLocale();
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   async function perform(work: () => Promise<LibraryData | null>) {
@@ -29,10 +28,10 @@ export function Sources({
   const sources = data?.sources || [];
   return (
     <section className="source-settings">
-      <h3>{t("书库文件夹")}</h3>
+      <h3>{t("Library folders")}</h3>
       <p className="help">
         {t(
-          "添加多个本地或云盘文件夹，在同一个书架浏览。原文件保留在各自目录，普通文件夹会自动扫描支持的格式及子文件夹。",
+          "Add local or cloud folders to one shelf. Originals stay in place. Plain folders are scanned for supported books, including subfolders.",
         )}
       </p>
       <div className="source-list">
@@ -44,9 +43,9 @@ export function Sources({
               <p className="source-path">{source.root}</p>
               <small>
                 {source.appleBooks
-                  ? t("Apple Books 同步文件夹")
-                  : t("独立书库文件夹")}{" "}
-                · {t("共 {0} 本图书", [source.count])}
+                  ? t("Apple Books sync folder")
+                  : t("Independent library folder")}{" "}
+                · {t("{0} books", [source.count])}
               </small>
               {source.error ? (
                 <p role="status" className="source-error">
@@ -55,18 +54,18 @@ export function Sources({
               ) : null}
               {!source.appleBooks && removing !== source.id ? (
                 <button disabled={busy} onClick={() => setRemoving(source.id)}>
-                  {t("移除文件夹…")}
+                  {t("Remove folder…")}
                 </button>
               ) : null}
               {removing === source.id ? (
                 <div className="source-remove-confirm">
                   <p>
                     {t(
-                      "仅从此设备的书架移除文件夹。原文件、阅读进度和批注保留，可随时重新添加。",
+                      "Remove this folder from this device’s shelf. Original files, progress and annotations are kept. You can add it again at any time.",
                     )}
                   </p>
                   <button disabled={busy} onClick={() => setRemoving(null)}>
-                    {t("取消")}
+                    {t("Cancel")}
                   </button>
                   <button
                     className="danger-text"
@@ -81,7 +80,7 @@ export function Sources({
                       })
                     }
                   >
-                    {t("确认移除文件夹")}
+                    {t("Confirm folder removal")}
                   </button>
                 </div>
               ) : null}
@@ -95,14 +94,14 @@ export function Sources({
         onClick={() => perform(() => window.reader!.addSource())}
       >
         <FolderPlus size={16} />
-        {busy ? t("正在读取书库…") : t("添加文件夹…")}
+        {busy ? t("Loading library…") : t("Add folder…")}
       </button>
       {sources.length ? (
         <>
           <label className="setting-row">
-            <span>{t("Apple Books 同步文件夹")}</span>
+            <span>{t("Apple Books sync folder")}</span>
             <select
-              aria-label={t("Apple Books 同步文件夹")}
+              aria-label={t("Apple Books sync folder")}
               disabled={busy}
               value={sources.find((s) => s.appleBooks)?.id || ""}
               onChange={(e) =>
@@ -118,13 +117,13 @@ export function Sources({
           </label>
           <p className="help">
             {t(
-              "Mac 的 Apple Books 只与上面选中的一个文件夹同步。其他文件夹的书不会导入 Apple Books；云端传输由各自的云盘客户端完成。",
+              "On Mac, Apple Books syncs only with the selected folder. Books in other folders are not imported into Apple Books. Each cloud client handles its own transfers.",
             )}
           </p>
           <label className="setting-row">
-            <span>{t("加入图书的默认位置")}</span>
+            <span>{t("Default destination for added books")}</span>
             <select
-              aria-label={t("加入图书的默认位置")}
+              aria-label={t("Default destination for added books")}
               disabled={busy}
               value={data?.importSourceId || ""}
               onChange={(e) =>

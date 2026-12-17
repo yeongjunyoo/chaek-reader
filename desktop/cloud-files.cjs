@@ -60,13 +60,13 @@ class CloudFiles {
         if (this.child === child) this.child = null;
       };
       child.on("error", fail);
-      child.on("exit", () => fail(Error("云盘状态服务退出：" + error)));
+      child.on("exit", () => fail(Error("Cloud status service exited: " + error)));
     }
     return new Promise((resolve, reject) => {
       const id = crypto.randomUUID();
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(Error("云盘操作超时，请检查云盘客户端"));
+        reject(Error("Cloud operation timed out. Check your cloud client."));
         this.child?.kill();
       }, 30000);
       this.pending.set(id, { resolve, reject, timer, child: this.child });
@@ -112,7 +112,7 @@ class CloudFiles {
       return JSON.parse(stdout);
     }
     if (process.platform !== "win32")
-      throw Error("此平台请使用云盘客户端的“移除下载”；阅读器不会删除云端原件");
+      throw Error("Remove downloads using the cloud client on this platform. The reader does not delete cloud originals.");
     return this.request({ action: "release", path: file });
   }
   async pin(file, pin) {

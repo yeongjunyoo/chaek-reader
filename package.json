@@ -1,8 +1,8 @@
 {
-  "name": "icloud-books-reader",
-  "version": "0.6.2",
+  "name": "chaek-reader",
+  "version": "0.1.0",
   "private": true,
-  "description": "Books+ desktop reader with cloud libraries, offline neural narration and desktop subtitles",
+  "description": "Chaek desktop reader with cloud libraries, offline neural narration and desktop subtitles",
   "main": "desktop/main.cjs",
   "scripts": {
     "dev": "node scripts/build-mac-helper.mjs && node scripts/dev.mjs",
@@ -19,12 +19,13 @@
     "prestart": "node scripts/build-mac-helper.mjs",
     "test:desktop": "node scripts/test-handoff.cjs",
     "test:i18n": "node scripts/test-i18n.cjs",
+    "test:korean": "node scripts/test-korean.cjs",
     "test:sources": "node scripts/test-sources.cjs",
     "test:providers": "npm run build:mac-helper && node scripts/test-providers.cjs"
   },
   "build": {
-    "appId": "study.evening.reader",
-    "productName": "Books+",
+    "appId": "com.github.yeongjunyoo.chaek",
+    "productName": "Chaek",
     "directories": {
       "output": "release"
     },
@@ -39,21 +40,21 @@
         "nsis",
         "portable"
       ],
-      "artifactName": "BooksPlus-${version}-${arch}.${ext}",
+      "artifactName": "Chaek-${version}-${arch}.${ext}",
       "icon": "desktop/icon.png",
       "signExecutable": "false"
     },
     "mac": {
-      "artifactName": "BooksPlus-${version}-${arch}.${ext}",
+      "artifactName": "Chaek-${version}-${arch}.${ext}",
       "category": "public.app-category.books",
       "target": "dir",
       "minimumSystemVersion": "13.0",
       "icon": "desktop/icon.png",
       "hardenedRuntime": true,
       "extendInfo": {
-        "NSHumanReadableCopyright": "Copyright © EveningStudy",
-        "NSDocumentsFolderUsageDescription": "Books+ accesses the cloud library folder you select.",
-        "NSDownloadsFolderUsageDescription": "Books+ imports books you select."
+        "NSHumanReadableCopyright": "Copyright © yeongjunyoo",
+        "NSDocumentsFolderUsageDescription": "Chaek accesses the cloud library folder you select.",
+        "NSDownloadsFolderUsageDescription": "Chaek imports books you select."
       },
       "extraResources": [
         {
@@ -74,16 +75,16 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": false,
-      "artifactName": "BooksPlus-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Chaek-Setup-${version}-${arch}.${ext}"
     },
     "portable": {
-      "artifactName": "BooksPlus-${version}-${arch}.${ext}"
+      "artifactName": "Chaek-${version}-${arch}.${ext}"
     },
     "publish": [
       {
         "provider": "github",
-        "owner": "EveningStudy",
-        "repo": "books-plus"
+        "owner": "yeongjunyoo",
+        "repo": "chaek-reader"
       }
     ]
   },
@@ -122,13 +123,13 @@
     "plist": "4.0.0"
   },
   "type": "module",
-  "author": "EveningStudy",
+  "author": "yeongjunyoo",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/EveningStudy/books-plus.git"
+    "url": "https://github.com/yeongjunyoo/chaek-reader.git"
   },
-  "homepage": "https://github.com/EveningStudy/books-plus",
+  "homepage": "https://github.com/yeongjunyoo/chaek-reader",
   "engines": {
     "node": ">=24.0.0"
   }

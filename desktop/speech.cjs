@@ -59,7 +59,7 @@ class NativeWorker {
       if (this.child === child) this.child = null;
     };
     child.on("error", fail);
-    child.on("exit", () => fail(Error(`系统语音服务退出 ${stderr}`)));
+    child.on("exit", () => fail(Error(`System speech service exited: ${stderr}`)));
   }
   request(payload) {
     if (!this.child) this.start();
@@ -67,7 +67,7 @@ class NativeWorker {
       const id = crypto.randomUUID();
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(Error("系统语音合成超时"));
+        reject(Error("System speech synthesis timed out"));
         this.child?.kill();
       }, 60000);
       this.pending.set(id, { resolve, reject, timer });
@@ -79,16 +79,16 @@ class NativeWorker {
   }
 }
 const EDGE_VOICES = [
-  ["zh-CN-XiaoxiaoNeural", "晓晓 · 中文女声", "zh-CN"],
-  ["zh-CN-YunxiNeural", "云希 · 中文男声", "zh-CN"],
-  ["zh-CN-YunjianNeural", "云健 · 中文男声", "zh-CN"],
-  ["zh-CN-XiaoyiNeural", "晓伊 · 中文女声", "zh-CN"],
-  ["zh-TW-HsiaoChenNeural", "曉臻 · 台湾女声", "zh-TW"],
-  ["zh-HK-HiuMaanNeural", "曉曼 · 粤语女声", "zh-HK"],
-  ["en-GB-SoniaNeural", "Sonia · 英音女声", "en-GB"],
-  ["en-US-AriaNeural", "Aria · 美音女声", "en-US"],
-  ["en-US-GuyNeural", "Guy · 美音男声", "en-US"],
-  ["ja-JP-NanamiNeural", "七海 · 日语女声", "ja-JP"],
+  ["zh-CN-XiaoxiaoNeural", "Xiaoxiao · Chinese female", "zh-CN"],
+  ["zh-CN-YunxiNeural", "Yunxi · Chinese male", "zh-CN"],
+  ["zh-CN-YunjianNeural", "Yunjian · Chinese male", "zh-CN"],
+  ["zh-CN-XiaoyiNeural", "Xiaoyi · Chinese female", "zh-CN"],
+  ["zh-TW-HsiaoChenNeural", "HsiaoChen · Taiwanese female", "zh-TW"],
+  ["zh-HK-HiuMaanNeural", "HiuMaan · Cantonese female", "zh-HK"],
+  ["en-GB-SoniaNeural", "Sonia · UK female", "en-GB"],
+  ["en-US-AriaNeural", "Aria · US female", "en-US"],
+  ["en-US-GuyNeural", "Guy · US male", "en-US"],
+  ["ja-JP-NanamiNeural", "Nanami · Japanese female", "ja-JP"],
 ].map(([id, name, lang]) => ({ id, name, lang, engine: "edge" }));
 class Speech {
   constructor(cacheDir, script, models) {
@@ -115,7 +115,7 @@ class Speech {
             lang: m[2].replace("_", "-"),
             engine: "native",
           }));
-      } else error = "此平台请使用 Edge 或 Piper 朗读";
+      } else error = "Use Edge or Piper on this platform";
     } catch (e) {
       error = e.message;
     }
@@ -155,7 +155,7 @@ class Speech {
       quality = "balanced",
     } = request;
     if (typeof text !== "string" || !text.trim() || text.length > 1800)
-      throw Error("朗读文本为空或超过长度限制");
+      throw Error("Narration text is empty or exceeds the length limit");
     if (
       !["native", "edge", "piper", "neural"].includes(engine) ||
       !Number.isFinite(rate) ||
@@ -164,7 +164,7 @@ class Speech {
       !Number.isFinite(pitch) ||
       Math.abs(pitch) > 50
     )
-      throw Error("无效的语音参数");
+      throw Error("Invalid speech parameters");
     const hash = crypto
       .createHash("sha256")
       .update(
@@ -220,7 +220,7 @@ class Speech {
     let result = { cues: [], timing: "sentence", pitchSupported: false };
     if (engine === "edge") {
       const selected = EDGE_VOICES.find((v) => v.id === voice);
-      if (!selected) throw Error("请选择有效的 Edge 音色");
+      if (!selected) throw Error("Choose a valid Edge voice");
       const config = {
         voice,
         lang: selected.lang,
@@ -241,14 +241,14 @@ class Speech {
           error ? reject(error) : resolve();
         };
         const timer = setTimeout(
-          () => finish(Error("Edge 连接或合成超时，请检查网络后重试")),
+          () => finish(Error("Edge connection or synthesis timed out. Check your network and retry.")),
           30000,
         );
         worker.once("message", (value) =>
-          finish(value.done ? null : Error(value.error || "Edge 未完成合成")),
+          finish(value.done ? null : Error(value.error || "Edge did not finish synthesis")),
         );
         worker.once("error", finish);
-        worker.once("exit", () => finish(Error("Edge 语音服务已停止，请重试")));
+        worker.once("exit", () => finish(Error("The Edge speech service stopped. Please retry.")));
       });
       const subtitles = await json(file + ".json", []);
       let cursor = 0;
@@ -267,7 +267,7 @@ class Speech {
         pitchSupported: true,
       };
     } else if (engine === "neural") {
-      if (!this.models) throw Error("本地模型服务未启动");
+      if (!this.models) throw Error("The local model service has not started");
       result = await this.models.generate({
         modelId,
         voice,
@@ -308,7 +308,7 @@ class Speech {
         !path.isAbsolute(modelPath || "") ||
         !modelPath.endsWith(".onnx")
       )
-        throw Error("请在设置中选择 Piper 程序和 ONNX 音色模型");
+        throw Error("Select the Piper executable and ONNX voice model in settings");
       await new Promise((resolve, reject) => {
         const child = spawn(
           piperPath,
@@ -325,7 +325,7 @@ class Speech {
         let error = "";
         const timer = setTimeout(() => {
           child.kill();
-          reject(Error("Piper 合成超时"));
+          reject(Error("Piper synthesis timed out"));
         }, 60000);
         child.stderr.on("data", (data) => {
           error = (error + data).slice(-1500);
@@ -338,13 +338,13 @@ class Speech {
           clearTimeout(timer);
           code === 0
             ? resolve()
-            : reject(Error(error || `Piper 退出代码 ${code}`));
+            : reject(Error(error || `Piper exited with code ${code}`));
         });
         child.stdin.end(text + "\n");
       });
-    } else throw Error("当前系统不支持该离线语音引擎");
+    } else throw Error("This offline speech engine is not supported on this system");
     if ((await fs.stat(file)).size <= 44)
-      throw Error("语音服务没有返回有效音频");
+      throw Error("The speech service returned no valid audio");
     await atomicJson(metadata, result);
     return { ...result, file };
   }

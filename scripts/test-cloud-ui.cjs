@@ -57,13 +57,13 @@ function peer(command, args) {
     root: provider.windows,
     id: book.id,
     user: path.join(base, "windows"),
-    app: path.resolve("release/win-unpacked/Books+.exe"),
+    app: path.resolve("release/win-unpacked/Chaek.exe"),
   };
   const macConfig = {
     root: provider.mac,
     id: book.id,
     user: c.macRepo + "/.qa/two-host-ui/" + c.run + "-" + provider.name,
-    app: c.macRepo + "/release/mac-arm64/Books+.app/Contents/MacOS/Books+",
+    app: c.macRepo + "/release/mac-arm64/Chaek.app/Contents/MacOS/Chaek",
   };
   const win = peer(process.execPath, [
     "scripts/test-cloud-ui-peer.cjs",

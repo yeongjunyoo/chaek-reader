@@ -1,5 +1,4 @@
-import { t, tm, useLocale } from "../i18n";
-import { LanguageSwitcher } from "./LanguageSwitcher";
+import { t, tm } from "../i18n";
 import {
   lazy,
   Suspense,
@@ -87,7 +86,6 @@ export function Reader({
   onChange: (patch: Partial<AppSettings>) => void;
   onError: (message: string) => void;
 }) {
-  useLocale();
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [ready, setReady] = useState(false);
   const [fatal, setFatal] = useState("");
@@ -296,13 +294,10 @@ export function Reader({
   ]);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (
-        (e.target as HTMLElement)?.closest(
-          'input,select,textarea,button,[role="dialog"]',
-        )
-      )
-        return;
+      const target = (e.target as HTMLElement) || null;
+      if (target?.closest('input,select,textarea,[role="dialog"]')) return;
       if (e.code === "Space") {
+        if (target?.closest("button")) return;
         e.preventDefault();
         narrationRef.current.toggle();
       }
@@ -364,7 +359,7 @@ export function Reader({
     try {
       await engine.current?.navigate(target);
     } catch (e) {
-      onError(t("此位置无法定位：{0}", [String(e)]));
+      onError(t("Could not navigate to this position: {0}", [String(e)]));
     }
   };
   const seek = async (progress: number) => {
@@ -385,8 +380,8 @@ export function Reader({
           text:
             toc.find((t) => narration.sentence?.href === t.href)?.label ||
             (page
-              ? t("第 {0} 页", [page])
-              : t("{0}% 的位置", [Math.round(location.progress * 100)])),
+              ? t("Page {0}", [page])
+              : t("Position at {0}%", [Math.round(location.progress * 100)])),
           type: "bookmark",
         },
       })
@@ -443,10 +438,10 @@ export function Reader({
           }}
         >
           <ArrowLeft size={18} />
-          <span>{t("图书")}</span>
+          <span>{t("Books")}</span>
         </button>
         <IconButton
-          label={t("目录与批注")}
+          label={t("Contents and annotations")}
           active={!!drawer}
           onClick={() => {
             setDrawer(drawer ? null : "contents");
@@ -459,7 +454,7 @@ export function Reader({
           {book.title}
         </div>
         <IconButton
-          label={t("搜索书中内容")}
+          label={t("Search in book")}
           active={drawer === "search"}
           onClick={() => {
             setDrawer(drawer === "search" ? null : "search");
@@ -469,7 +464,7 @@ export function Reader({
           <Search />
         </IconButton>
         <IconButton
-          label={t("主题与设置")}
+          label={t("Themes and settings")}
           active={themeOpen}
           onClick={() => {
             setThemeOpen(!themeOpen);
@@ -479,27 +474,26 @@ export function Reader({
           <span className="aa">Aa</span>
         </IconButton>
         <IconButton
-          label={t("添加书签")}
+          label={t("Add bookmark")}
           onClick={addBookmark}
           disabled={!ready}
         >
           <Bookmark />
         </IconButton>
-        <IconButton label={t("朗读设置")} onClick={() => onSettings("voice")}>
+        <IconButton label={t("Narration settings")} onClick={() => onSettings("voice")}>
           <Headphones />
         </IconButton>
         <IconButton
-          label={t("全屏阅读")}
+          label={t("Read in full screen")}
           onClick={() => window.reader?.fullscreen()}
         >
           <Maximize2 size={17} />
         </IconButton>
-        <LanguageSwitcher />
       </header>
       {remoteReading ? (
         <div className="remote-reading" role="status">
           <span>
-            {t("其他设备有更新的阅读位置（{0}%）", [
+            {t("A newer reading position is available from another device ({0}%)", [
               Math.round(remoteReading.progress * 100),
             ])}
           </span>
@@ -521,7 +515,7 @@ export function Reader({
               setViewGeneration((n) => n + 1);
             }}
           >
-            {t("接着读")}
+            {t("Continue reading")}
           </button>
           <button
             onClick={() => {
@@ -530,7 +524,7 @@ export function Reader({
               setRemoteReading(null);
             }}
           >
-            {t("留在此处")}
+            {t("Stay here")}
           </button>
         </div>
       ) : null}
@@ -542,15 +536,15 @@ export function Reader({
                 className={drawer === "contents" ? "selected" : ""}
                 onClick={() => setDrawer("contents")}
               >
-                {t("目录")}
+                {t("Contents")}
               </button>
               <button
                 className={drawer === "marks" ? "selected" : ""}
                 onClick={() => setDrawer("marks")}
               >
-                {t("书签与批注")}
+                {t("Bookmarks and annotations")}
               </button>
-              <IconButton label={t("关闭侧栏")} onClick={() => setDrawer(null)}>
+              <IconButton label={t("Close sidebar")} onClick={() => setDrawer(null)}>
                 <X size={16} />
               </IconButton>
             </div>
@@ -580,14 +574,14 @@ export function Reader({
                       <button onClick={() => navigate(mark)}>
                         <small>
                           {mark.imported ? "Apple Books · " : ""}
-                          {mark.type === "bookmark" ? t("书签") : t("标注")}
+                          {mark.type === "bookmark" ? t("Bookmark") : t("Highlight")}
                         </small>
-                        <p>{mark.text || t("此处的书签")}</p>
+                        <p>{mark.text || t("Bookmark at this position")}</p>
                         {mark.note ? <em>{mark.note}</em> : null}
                       </button>
                       {!mark.imported ? (
                         <IconButton
-                          label={t("删除此记录")}
+                          label={t("Delete this entry")}
                           onClick={() =>
                             latestSave
                               .current(book.id, {
@@ -603,7 +597,7 @@ export function Reader({
                   ))
                 ) : (
                   <p className="drawer-empty">
-                    {t("还没有书签或批注。选中文字可以添加标注。")}
+                    {t("No bookmarks or annotations yet. Select text to add a highlight.")}
                   </p>
                 )}
               </div>
@@ -613,26 +607,26 @@ export function Reader({
                   <Search size={16} />
                   <input
                     autoFocus
-                    aria-label={t("搜索书中内容")}
-                    placeholder={t("搜索书中内容")}
+                    aria-label={t("Search in book")}
+                    placeholder={t("Search in book")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
                 <small>
                   {searching
-                    ? t("正在搜索…")
+                    ? t("Searching…")
                     : query
-                      ? t("{0} 个结果{1}", [
+                      ? t("{0} results{1}", [
                           hits.length,
-                          hits.length >= 100 ? t("（最多显示 100 个）") : "",
+                          hits.length >= 100 ? t(" (showing up to 100)") : "",
                         ])
-                      : t("在整本书中查找文字")}
+                      : t("Find text throughout this book")}
                 </small>
                 {hits.map((hit, i) => (
                   <button key={i} onClick={() => navigate(hit)}>
                     {hit.page ? (
-                      <small>{t("第 {0} 页", [hit.page])}</small>
+                      <small>{t("Page {0}", [hit.page])}</small>
                     ) : null}
                     {hit.excerpt}
                   </button>
@@ -648,9 +642,9 @@ export function Reader({
           {fatal ? (
             <div className="empty-state error">
               <BookOpen size={40} />
-              <h2>{t("无法打开这本书")}</h2>
+              <h2>{t("Could not open this book")}</h2>
               <p>{tm(fatal)}</p>
-              <button onClick={onClose}>{t("返回书库")}</button>
+              <button onClick={onClose}>{t("Back to library")}</button>
             </div>
           ) : bytes ? (
             book.format === "pdf" ? (
@@ -658,7 +652,7 @@ export function Reader({
                 fallback={
                   <div className="reader-loading">
                     <LoaderCircle className="spin" />
-                    {t("正在载入 PDF 阅读器…")}
+                    {t("Loading PDF reader…")}
                   </div>
                 }
               >
@@ -708,22 +702,22 @@ export function Reader({
           ) : (
             <div className="reader-loading">
               <LoaderCircle className="spin" size={28} />
-              <p>{t("正在从云端打开图书…")}</p>
-              <small>{t("仅在云端的文件首次打开需要下载")}</small>
+              <p>{t("Opening book from the cloud…")}</p>
+              <small>{t("Cloud-only files need to download on first open")}</small>
             </div>
           )}
           {ready ? (
             <>
               <button
                 className="page-arrow previous"
-                aria-label={t("上一页")}
+                aria-label={t("Previous page")}
                 onClick={() => turnPage(-1)}
               >
                 <ChevronLeft />
               </button>
               <button
                 className="page-arrow next"
-                aria-label={t("下一页")}
+                aria-label={t("Next page")}
                 onClick={() => turnPage(1)}
               >
                 <ChevronRight />
@@ -749,15 +743,15 @@ export function Reader({
             {selection.text.length > 55 ? "…" : ""}
           </span>
           <input
-            aria-label={t("标注笔记")}
-            placeholder={t("添加笔记（可选）")}
+            aria-label={t("Highlight note")}
+            placeholder={t("Add a note (optional)")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           <button className="primary" onClick={saveHighlight}>
-            {t("标注")}
+            {t("Highlight")}
           </button>
-          <IconButton label={t("取消选中")} onClick={() => setSelection(null)}>
+          <IconButton label={t("Clear selection")} onClick={() => setSelection(null)}>
             <X size={16} />
           </IconButton>
         </div>
@@ -765,10 +759,10 @@ export function Reader({
       <div className="reading-progress">
         <span>
           {(location.label && tm(location.label)) ||
-            (ready ? t("阅读位置已恢复") : t("正在载入"))}
+            (ready ? t("Reading position restored") : t("Loading"))}
         </span>
         <input
-          aria-label={t("阅读进度")}
+          aria-label={t("Reading progress")}
           type="range"
           min={0}
           max={1000}
@@ -805,14 +799,14 @@ export function Reader({
               )?.name || "",
             ) ||
               (voice.engine === "piper"
-                ? t("Piper 本地语音")
-                : t("选择朗读声音"))}
+                ? t("Piper local voice")
+                : t("Choose narration voice"))}
           </span>
           <Settings2 size={14} />
         </button>
         <div className="playback-controls">
           <IconButton
-            label={t("上一句")}
+            label={t("Previous sentence")}
             disabled={!ready}
             onClick={() => narration.skip(-1)}
           >
@@ -822,10 +816,10 @@ export function Reader({
             className="play-button"
             aria-label={
               narration.loading
-                ? t("取消语音合成")
+                ? t("Cancel speech synthesis")
                 : narration.playing
-                  ? t("暂停朗读")
-                  : t("开始朗读")
+                  ? t("Pause narration")
+                  : t("Start narration")
             }
             disabled={!ready}
             onClick={() =>
@@ -841,7 +835,7 @@ export function Reader({
             )}
           </button>
           <IconButton
-            label={t("下一句")}
+            label={t("Next sentence")}
             disabled={!ready}
             onClick={() => narration.skip(1)}
           >
@@ -850,7 +844,7 @@ export function Reader({
         </div>
         <div className="narration-tools">
           <select
-            aria-label={t("快捷语速")}
+            aria-label={t("Playback speed")}
             value={voice.rate}
             onChange={(e) =>
               onChange({ voice: { ...voice, rate: Number(e.target.value) } })
@@ -879,14 +873,14 @@ export function Reader({
           </select>
           <button
             className="subtitle-settings-button"
-            aria-label={t("桌面字幕设置")}
+            aria-label={t("Desktop subtitle settings")}
             onClick={() => onSettings("subtitles")}
           >
             <Captions size={18} />
-            <span>{t("桌面字幕")}</span>
+            <span>{t("Desktop Subtitles")}</span>
           </button>
           <Switch
-            label={t("显示桌面字幕")}
+            label={t("Show desktop subtitles")}
             checked={overlay}
             onChange={(value) => {
               window.reader?.showOverlay(value);
@@ -899,11 +893,11 @@ export function Reader({
         <div className="now-speaking" title={narration.sentence.text}>
           <span>
             {narration.loading
-              ? t("正在合成")
+              ? t("Generating audio")
               : narration.playing
-                ? t("正在朗读")
-                : t("已暂停")}{" "}
-            · {narration.timing === "word" ? t("逐词同步") : t("逐句同步")}
+                ? t("Reading aloud")
+                : t("Paused")}{" "}
+            · {narration.timing === "word" ? t("Word timing") : t("Sentence timing")}
           </span>
           <p>{narration.sentence.text}</p>
         </div>

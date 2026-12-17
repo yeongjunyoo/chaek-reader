@@ -1,4 +1,4 @@
-// End-to-end language acceptance with an isolated profile and synthetic books.
+// End-to-end English localization acceptance with an isolated profile and synthetic books.
 const { _electron: electron } = require("playwright");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -17,11 +17,11 @@ const { atomicJson } = require("../desktop/library.cjs");
       reading: { pageTurn: "none" },
     },
   });
-  const source = path.join(base, "中文书名.md");
+  const source = path.join(base, "한국어 책.md");
   await fs.writeFile(
     source,
-    "# 中文章节\n\n正文保持中文。English body stays unchanged.\n\n" +
-      "Synthetic reading paragraph. 中文正文。\n\n".repeat(100),
+    "# 한국어 장\n\n한국어 본문은 그대로 유지합니다. English body stays unchanged.\n\n" +
+      "Synthetic reading paragraph. 한국어 본문입니다.\n\n".repeat(100),
   );
   let app, page;
   const errors = [],
@@ -43,28 +43,10 @@ const { atomicJson } = require("../desktop/library.cjs");
     page.on("pageerror", (e) => errors.push(e.message));
     await page.waitForSelector(".library-header");
   };
-  const lang = async (value) => {
-    await page
-      .locator(".language-switcher:visible")
-      .last()
-      .getByRole("button", {
-        name: value === "en" ? "EN" : "中文",
-        exact: true,
-      })
-      .click();
-    await page.waitForFunction(
-      (value) => document.documentElement.lang === value,
-      value === "en" ? "en" : "zh-CN",
-    );
-    await page.waitForFunction(
-      (value) => window.reader.getLocale().then((locale) => locale === value),
-      value,
-    );
-  };
   const screenshot = (name) =>
     page.screenshot({ path: path.join(base, name + ".png") });
-  const untranslated = async () =>
-    page.evaluate(() => {
+  const untranslated = async (target = page) =>
+    target.evaluate(() => {
       const walker = document.createTreeWalker(
         document.body,
         NodeFilter.SHOW_TEXT,
@@ -75,14 +57,13 @@ const { atomicJson } = require("../desktop/library.cjs");
           text = node.textContent.trim();
         if (
           !/[\u3400-\u9fff]/.test(text) ||
-          text === "中文" ||
-          text.includes("中文书名")
+          text.includes("한국어 책")
         )
           continue;
         const parent = node.parentElement;
         if (
           !parent?.getClientRects().length ||
-          parent.closest(".epub-container,.reader-title,.toast")
+          parent.closest(".epub-container,.reader-title,.toast,.subtitle-text")
         )
           continue;
         found.push(text);
@@ -91,21 +72,24 @@ const { atomicJson } = require("../desktop/library.cjs");
     });
   try {
     await launch();
-    assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    assert.equal(await page.locator(".language-switcher").count(), 0);
+    await page
+      .getByRole("heading", { name: "All Books", exact: true })
+      .waitFor();
     await app.evaluate(({ dialog }, source) => {
       dialog.showOpenDialog = async () => ({
         canceled: false,
         filePaths: [source],
       });
     }, source);
-    await page.getByRole("button", { name: "加入图书", exact: false }).click();
+    await page.getByRole("button", { name: "Add books", exact: false }).click();
     await page.waitForSelector(".book-card");
-    await lang("en");
     await page
       .getByRole("heading", { name: "All Books", exact: true })
       .waitFor();
     await page
-      .getByRole("button", { name: "Read 中文书名", exact: true })
+      .getByRole("button", { name: "Read 한국어 책", exact: true })
       .waitFor();
     assert.deepEqual(await untranslated(), []);
     const labels = await app.evaluate(({ Menu }) =>
@@ -125,9 +109,9 @@ const { atomicJson } = require("../desktop/library.cjs");
       "Cloud Library",
       "Mac Sync",
       "Formats",
-      "Read Aloud",
+      "Narration",
       "Desktop Subtitles",
-      "Software Update",
+      "Updates",
     ]) {
       // Tab names are taken from the same public UI used by readers.
       const tabs = page.locator(".settings-tabs button");
@@ -136,9 +120,9 @@ const { atomicJson } = require("../desktop/library.cjs");
         "Cloud Library",
         "Mac Sync",
         "Formats",
-        "Read Aloud",
+        "Narration",
         "Desktop Subtitles",
-        "Software Update",
+        "Updates",
       ].indexOf(tab);
       await tabs.nth(index).click();
       await page.waitForTimeout(200);
@@ -164,14 +148,12 @@ const { atomicJson } = require("../desktop/library.cjs");
       }
       await screenshot("settings-en-" + index);
     }
-    await lang("zh");
-    await page.getByRole("dialog", { name: "设置", exact: true }).waitFor();
-    await lang("en");
+    assert.equal(await page.locator(".language-switcher").count(), 0);
     await page
       .getByRole("button", { name: "Close settings", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Read 中文书名", exact: true })
+      .getByRole("button", { name: "Read 한국어 책", exact: true })
       .click();
     await page.waitForSelector(".epub-container iframe");
     await page.waitForTimeout(1200);
@@ -183,24 +165,12 @@ const { atomicJson } = require("../desktop/library.cjs");
         .locator("body")
         .innerText();
     const before = await body();
-    const readingBefore = await page.evaluate(() =>
-      window.reader.load().then((data) => data.books[0].state.reading),
-    );
-    assert.ok(before.includes("正文保持中文。"));
-    await lang("zh");
-    await page.getByRole("button", { name: "全屏阅读", exact: true }).waitFor();
-    assert.equal(await body(), before);
-    assert.deepEqual(
-      await page.evaluate(() =>
-        window.reader.load().then((data) => data.books[0].state.reading),
-      ),
-      readingBefore,
-    );
-    await lang("en");
+    assert.ok(before.includes("한국어 본문은 그대로 유지합니다."));
     await page
       .getByRole("button", { name: "Read in full screen", exact: true })
       .waitFor();
     assert.equal(await body(), before);
+    assert.deepEqual(await untranslated(), []);
     await screenshot("reader-en");
     for (const width of [800, 1280]) {
       await app.evaluate(
@@ -236,25 +206,18 @@ const { atomicJson } = require("../desktop/library.cjs");
       .waitFor();
     await page.evaluate(() =>
       window.reader.publish({
-        text: "原文字幕 unchanged",
+        text: "원문 자막 unchanged",
         playing: false,
         start: 0,
         length: 0,
       }),
     );
-    await lang("zh");
-    await subtitle
-      .getByRole("button", { name: "隐藏字幕", exact: true })
-      .waitFor();
     assert.ok(
       (await subtitle.locator(".subtitle-text").innerText()).includes(
-        "原文字幕 unchanged",
+        "원문 자막 unchanged",
       ),
     );
-    await lang("en");
-    await subtitle
-      .getByRole("button", { name: "Hide subtitles", exact: true })
-      .waitFor();
+    assert.deepEqual(await untranslated(subtitle), []);
     await page.evaluate(() => window.reader.showOverlay(false));
     await page.getByRole("button", { name: "Books", exact: true }).click();
     await page.locator("summary").first().click();
@@ -283,16 +246,8 @@ const { atomicJson } = require("../desktop/library.cjs");
       .click();
     await page.getByRole("button", { name: /^All Books/ }).click();
     await page
-      .getByRole("button", { name: "Read 中文书名", exact: true })
+      .getByRole("button", { name: "Read 한국어 책", exact: true })
       .waitFor();
-    const rejected = await page.evaluate(() =>
-      window.reader.setLocale("fr").then(
-        () => false,
-        () => true,
-      ),
-    );
-    assert.equal(rejected, true);
-    assert.equal(await page.evaluate(() => window.reader.getLocale()), "en");
     await app.close();
     app = null;
     await launch();
@@ -300,14 +255,14 @@ const { atomicJson } = require("../desktop/library.cjs");
       .getByRole("heading", { name: "All Books", exact: true })
       .waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
-    assert.equal(
-      JSON.parse(await fs.readFile(path.join(user, "config.json"), "utf8"))
-        .settings.language,
-      "en",
-    );
+    assert.equal(await page.locator(".language-switcher").count(), 0);
+    assert.deepEqual(await untranslated(), []);
+    await page
+      .getByRole("button", { name: "Read 한국어 책", exact: true })
+      .waitFor();
     assert.deepEqual(errors, []);
     results.push(
-      "Chinese default; live bilingual UI and native menus; all settings tabs; unchanged book content; 800/1280px layouts; overlay locale broadcast; English delete/cancel/restore; invalid locale rejected; persistence after restart",
+      "English-only UI and native menus; all settings tabs; unchanged book content; 800/1280px layouts; English reader and overlay; English delete/cancel/restore dialogs; English UI persists after restart",
     );
     console.log(JSON.stringify({ base, results }, null, 2));
   } catch (error) {

@@ -91,9 +91,9 @@ function attempt(endpoint, config, text, timeoutMs, clockOffset) {
         ? reject(error)
         : resolve({ audio: Buffer.concat(audio), subtitles });
     };
-    const timer = setTimeout(() => finish(Error("连接或合成超时")), timeoutMs);
+    const timer = setTimeout(() => finish(Error("Connection or synthesis timed out")), timeoutMs);
     ws.on("unexpected-response", (req, res) => {
-      const error = Error(`握手响应 HTTP ${res.statusCode}`);
+      const error = Error(`Handshake response HTTP ${res.statusCode}`);
       error.status = res.statusCode;
       const serverTime = Date.parse(res.headers.date);
       if (Number.isFinite(serverTime))
@@ -103,7 +103,7 @@ function attempt(endpoint, config, text, timeoutMs, clockOffset) {
       req.destroy();
     });
     ws.on("error", (error) => finish(error));
-    ws.on("close", () => finish(Error("连接中断，音频未完成")));
+    ws.on("close", () => finish(Error("Connection interrupted before the audio finished")));
     ws.on("open", () => {
       if (settled) return;
       const timestamp = new Date(Date.now() + clockOffset).toUTCString();
@@ -133,25 +133,25 @@ function attempt(endpoint, config, text, timeoutMs, clockOffset) {
       if (settled) return;
       try {
         if (binary) {
-          if (data.length < 2) throw Error("音频帧缺少长度");
+          if (data.length < 2) throw Error("Audio frame length is missing");
           const end = 2 + data.readUInt16BE(0);
-          if (end > data.length) throw Error("音频帧长度无效");
+          if (end > data.length) throw Error("Invalid audio frame length");
           const h = headers(data.subarray(2, end).toString());
-          if (h.path !== "audio") throw Error("音频帧类型无效");
+          if (h.path !== "audio") throw Error("Invalid audio frame type");
           const chunk = data.subarray(end);
           if (!chunk.length && !h["content-type"]) return;
           if (h["content-type"] !== "audio/mpeg" || !chunk.length)
-            throw Error("音频内容无效");
+            throw Error("Invalid audio content");
           bytes += chunk.length;
-          if (bytes > 16 * 1024 * 1024) throw Error("音频超过长度限制");
+          if (bytes > 16 * 1024 * 1024) throw Error("Audio exceeds the length limit");
           audio.push(chunk);
         } else {
           const message = data.toString(),
             split = message.indexOf("\r\n\r\n");
-          if (split < 0) throw Error("语音响应格式无效");
+          if (split < 0) throw Error("Invalid speech response format");
           const h = headers(message.slice(0, split));
           if (h.path === "turn.end") {
-            finish(bytes > 44 ? null : Error("语音服务没有返回有效音频"));
+            finish(bytes > 44 ? null : Error("The speech service returned no valid audio"));
           } else if (h.path === "audio.metadata") {
             for (const item of JSON.parse(message.slice(split + 4)).Metadata ||
               []) {
@@ -173,7 +173,7 @@ function attempt(endpoint, config, text, timeoutMs, clockOffset) {
             h["x-responsecode"] &&
             h["x-responsecode"] !== "200"
           ) {
-            throw Error("语音服务拒绝合成");
+            throw Error("The speech service refused synthesis");
           }
         }
       } catch (error) {
@@ -208,7 +208,7 @@ async function synthesizeEdge(config, text, file, options = {}) {
   }
   if (!result)
     throw Error(
-      `Edge 连接失败，已自动重试。请稍后重试或检查网络（${error?.message || "连接超时"}）`,
+      `Edge connection failed after automatic retries. Retry later or check the network (${error?.message || "Connection timed out"})`,
     );
   // Only complete turns reach disk. Failed attempts cannot poison the audio cache.
   try {

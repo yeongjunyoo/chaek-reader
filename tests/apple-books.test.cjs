@@ -280,7 +280,7 @@ test("unconfirmed jump never becomes success; retry and cancel are explicit", as
   state.mappings.CLOUD1.pending.at = Date.now() - 200000;
   await atomicJson(f.sync.stateFile, state);
   await f.sync.cycle();
-  assert.ok(f.sync.status.issues.some((i) => /尚未确认/.test(i.error)));
+  assert.ok(f.sync.status.issues.some((i) => /confirm/i.test(i.error)));
   f.sync.enabled = () => false;
   await f.sync.action("retry", "CLOUD1");
   assert.equal(f.jumps.length, 2);
@@ -294,7 +294,7 @@ test("content revision mismatch and hash corruption never jump or import", async
   await remote(f, "CLOUD1", "wrong-revision", "epubcfi(/6/4!/4/64/1:0)");
   await f.sync.cycle();
   assert.equal(f.jumps.length, 0);
-  assert.ok(f.sync.status.issues.some((i) => /修订不一致/.test(i.error)));
+  assert.ok(f.sync.status.issues.some((i) => /revision/i.test(i.error)));
   const digest = await cloudBook(f, "CORRUPT");
   await fs.writeFile(
     path.join(f.root, `content/CORRUPT/${digest}.epub`),
@@ -311,7 +311,7 @@ test("ambiguous Apple duplicates are held for manual mapping without publishing 
   await f.sync.cycle();
   assert.equal(f.opens.length, 0);
   assert.equal(Object.keys(f.sync.state.mappings).length, 0);
-  assert.ok(f.sync.status.issues.some((i) => /多个 Apple/.test(i.error)));
+  assert.ok(f.sync.status.issues.some((i) => /multiple Apple/i.test(i.error)));
   assert.deepEqual(await fs.readdir(path.join(f.root, "catalog/extra")), [
     "CLOUD1.json",
   ]);
@@ -440,7 +440,7 @@ test("cloud output rejects directory symlinks", async (t) => {
     path.join(f.root, "reader-state/v1"),
     process.platform === "win32" ? "junction" : "dir",
   );
-  await assert.rejects(f.sync.cycle(), /链接/);
+  await assert.rejects(f.sync.cycle(), /link/i);
   assert.deepEqual(await fs.readdir(outside), []);
 });
 test("Apple metadata updates only its own published sidecar", async (t) => {
@@ -456,7 +456,7 @@ test("Apple metadata updates only its own published sidecar", async (t) => {
   f.asset.ZTITLE = "Should not overwrite";
   await f.sync.cycle();
   assert.equal((await json(file)).book.title, "Updated title");
-  assert.ok(f.sync.status.issues.some((i) => /发布者/.test(i.error)));
+  assert.ok(f.sync.status.issues.some((i) => /publisher/i.test(i.error)));
 });
 test("retry of a pending jump rechecks the current Apple revision", async (t) => {
   const f = await setup(t),
@@ -465,7 +465,7 @@ test("retry of a pending jump rechecks the current Apple revision", async (t) =>
   await remote(f, "CLOUD1", revision, "epubcfi(/6/4!/4/64/1:0)");
   await f.sync.cycle();
   await fs.writeFile(f.file, await epub("different revision"));
-  await assert.rejects(f.sync.action("retry", "CLOUD1"), /正文已改变/);
+  await assert.rejects(f.sync.action("retry", "CLOUD1"), /content.*changed|changed.*content/i);
   assert.equal(f.jumps.length, 1);
 });
 test("Apple status preserves cloud flags and pending reading does not block independent marks", async (t) => {
@@ -534,7 +534,7 @@ test("Books foreground reading defers background navigation but explicit Continu
   await remote(f, "CLOUD1", revision, "epubcfi(/6/4!/4/64/1:0)");
   await f.sync.cycle();
   assert.equal(f.jumps.length, 0);
-  assert.ok(f.sync.status.issues.some((i) => /前台阅读/.test(i.error)));
+  assert.ok(f.sync.status.issues.some((i) => /frontmost|foreground/i.test(i.error)));
   await f.sync.performAction("continue", "CLOUD1");
   assert.equal(f.jumps.length, 1);
 });
@@ -598,8 +598,8 @@ test("opening Books alone cannot turn an old CFI into a newer reading position o
 test("three independent cloud replicas converge across Mac reading, Windows reading and Apple writeback/restart", async (t) => {
   const f = await setup(t);
   await f.sync.cycle(); // Apple publishes a book and a virtual device on Mac.
-  const windowsRoot = path.join(f.dir, "OneDrive Windows 本地副本");
-  const thirdRoot = path.join(f.dir, "Dropbox Mac 本地副本");
+  const windowsRoot = path.join(f.dir, "OneDrive Windows Local Copy");
+  const thirdRoot = path.join(f.dir, "Dropbox Mac Local Copy");
   const replicate = async (from, to) => {
     await fs.mkdir(to, { recursive: true });
     await fs.cp(from, to, { recursive: true, force: true });

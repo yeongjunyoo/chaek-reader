@@ -1,4 +1,4 @@
-import { t, tm, useLocale } from "../i18n";
+import { t, tm } from "../i18n";
 import { useEffect, useState } from "react";
 import type { MacSettings, MacStatus } from "../types";
 import { Switch } from "./Primitives";
@@ -9,7 +9,6 @@ export function MacSync({
   onError: (text: string) => void;
   onMode?: (settings: MacSettings) => void;
 }) {
-  const locale = useLocale();
   const [status, setStatus] = useState<MacStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [cloudId, setCloudId] = useState("");
@@ -54,42 +53,42 @@ export function MacSync({
       onMode?.(next.settings);
       return next;
     });
-  if (!status) return <p>{t("正在读取同步状态…")}</p>;
+  if (!status) return <p>{t("Loading sync status…")}</p>;
   if (status.platform !== "darwin")
     return (
       <p>
         {t(
-          "Apple Books 同步与菜单栏常驻适用于 macOS。此设备可以通过云盘共享阅读进度。",
+          "Apple Books sync and the menu bar service are available on macOS. This device can share reading progress through a cloud folder.",
         )}
       </p>
     );
   return (
     <section className="mac-sync">
-      <h3>{t("Mac 运行模式")}</h3>
+      <h3>{t("Mac mode")}</h3>
       <label className="setting-row">
-        <span>{t("使用方式")}</span>
+        <span>{t("Mode")}</span>
         <select
-          aria-label={t("Mac 运行模式")}
+          aria-label={t("Mac mode")}
           disabled={busy}
           value={status.settings.mode}
           onChange={(e) =>
             update({ mode: e.target.value as MacSettings["mode"] })
           }
         >
-          <option value="sync">{t("只同步 · 菜单栏常驻")}</option>
-          <option value="reader">{t("只阅读")}</option>
-          <option value="both">{t("两者都用")}</option>
+          <option value="sync">{t("Sync only · Menu bar")}</option>
+          <option value="reader">{t("Reader only")}</option>
+          <option value="both">{t("Reader and sync")}</option>
         </select>
       </label>
       <p className="help">
         {t(
-          "只同步模式仅保留菜单栏图标；关闭此设置窗口后继续同步。两者都用时，关闭阅读器窗口也会继续同步，⌘Q 才退出。",
+          "Sync-only mode runs in the menu bar after this window closes. Reader and sync mode also keeps syncing when the reader window closes. Press ⌘Q to quit.",
         )}
       </p>
       <div className="setting-row">
-        <span>{t("登录后自动同步")}</span>
+        <span>{t("Sync at login")}</span>
         <Switch
-          label={t("登录后自动同步")}
+          label={t("Sync at login")}
           checked={status.settings.login}
           onChange={(value) => {
             if (!busy) update({ login: value });
@@ -98,16 +97,16 @@ export function MacSync({
       </div>
       <p className="help">
         {!status.packaged
-          ? t("开发模式不注册登录项；请使用打包后的 Books+.app。")
-          : t("系统登录项：{0}。可在系统设置 → 通用 → 登录项中管理。", [
+          ? t("Login items are not registered in development. Use the packaged Chaek.app.")
+          : t("Login item: {0}. Manage it in System Settings → General → Login Items.", [
               status.login?.status ||
-                (status.login?.openAtLogin ? t("已启用") : t("未启用")),
+                (status.login?.openAtLogin ? t("Enabled") : t("Disabled")),
             ])}
       </p>
       <div className="setting-row">
-        <span>{t("自动回写 Apple Books 阅读位置")}</span>
+        <span>{t("Automatically update Apple Books position")}</span>
         <Switch
-          label={t("自动回写 Apple Books 阅读位置")}
+          label={t("Automatically update Apple Books position")}
           checked={status.settings.writeback}
           onChange={(value) => {
             if (!busy) update({ writeback: value });
@@ -116,33 +115,31 @@ export function MacSync({
       </div>
       <p className="help">
         {t(
-          "同修订 EPUB 使用 CFI 深链接，Books 会打开并自行保存位置，可能切到前台。关闭此项后仍自动导入新书、导出进度，也可手动点“在 Books 中继续”。PDF 仅导入书籍与导出百分比，不回写页码。批注和完成状态仅从 Books 导出。",
+          "Matching EPUB revisions use CFI deep links. Books opens and saves the position itself and may come to the foreground. Turning this off still imports new books and exports progress; use “Continue in Books” manually. PDFs support import and progress export only, with no page writeback. Annotations and completion status are only exported from Books.",
         )}
       </p>
-      <h3>{t("Apple Books 同步")}</h3>
+      <h3>{t("Apple Books Sync")}</h3>
       <div className="notice">
         <p role="status">
           {(status.error && tm(status.error)) ||
             (status.running
-              ? t("正在同步…")
+              ? t("Syncing…")
               : status.enabled
-                ? t("已映射 {0} 本 · {1} 个位置待确认", [
+                ? t("{0} books mapped · {1} positions awaiting confirmation", [
                     status.mappings.length,
                     status.pending,
                   ])
-                : t("同步已停用"))}
+                : t("Sync disabled"))}
           {status.lastSyncedAt
-            ? t(" · 上次完成 {0}", [
-                new Date(status.lastSyncedAt).toLocaleTimeString(
-                  locale === "en" ? "en" : "zh-CN",
-                ),
+            ? t(" · Last completed at {0}", [
+                new Date(status.lastSyncedAt).toLocaleTimeString("en"),
               ])
             : ""}
         </p>
       </div>
       {status.watchError ? (
         <p className="help">
-          {t("文件监听：{0}；每 30 秒仍会重试检查。", [tm(status.watchError)])}
+          {t("File watcher: {0}. Checks still retry every 30 seconds.", [tm(status.watchError)])}
         </p>
       ) : null}
       <div className="format-actions">
@@ -150,29 +147,29 @@ export function MacSync({
           disabled={busy || status.running || !status.enabled}
           onClick={() => perform(() => window.reader?.macSync())}
         >
-          {t("立即同步")}
+          {t("Sync now")}
         </button>
         <button
           onClick={() =>
             window.reader?.macPermissions().catch((e) => onError(e.message))
           }
         >
-          {t("打开完全磁盘访问设置")}
+          {t("Open Full Disk Access settings")}
         </button>
       </div>
       <p className="help">
         {t(
-          "首次使用需允许 Books+ 读取 Apple Books 容器，修改权限后重启。写入云盘文件夹后由云盘客户端上传，当前状态不代表服务器或其他 Apple 设备已收到。",
+          "Allow Chaek to read Apple Books containers, then restart after changing permissions. Your cloud client uploads files after they are saved locally; this status does not confirm delivery to the server or other Apple devices.",
         )}
       </p>
       {status.issues.length ? (
         <details open>
-          <summary>{t("需要处理（{0}）", [status.issues.length])}</summary>
+          <summary>{t("Needs attention ({0})", [status.issues.length])}</summary>
           <ul>
             {status.issues.map((issue, i) => (
               <li key={i}>
                 <strong>
-                  {issue.title || issue.id || issue.assetId || t("书库")}
+                  {issue.title || issue.id || issue.assetId || t("Library")}
                 </strong>
                 <p>{tm(issue.error)}</p>
               </li>
@@ -182,13 +179,13 @@ export function MacSync({
       ) : null}
       {status.mappings.length ? (
         <details>
-          <summary>{t("书籍映射与回写")}</summary>
+          <summary>{t("Book mappings and position updates")}</summary>
           <ul>
             {status.mappings.map((mapping) => (
               <li key={mapping.id}>
                 <strong>{mapping.title}</strong>
                 <p className="help">
-                  {t("云书 {0}", [mapping.id])}
+                  {t("Cloud book {0}", [mapping.id])}
                   <br />
                   Apple asset {mapping.assetId}
                 </p>
@@ -201,7 +198,7 @@ export function MacSync({
                       )
                     }
                   >
-                    {t("在 Books 中继续")}
+                    {t("Continue in Books")}
                   </button>
                   {mapping.pending ? (
                     <>
@@ -213,7 +210,7 @@ export function MacSync({
                           )
                         }
                       >
-                        {t("重试定位")}
+                        {t("Retry position update")}
                       </button>
                       <button
                         disabled={busy}
@@ -223,20 +220,20 @@ export function MacSync({
                           )
                         }
                       >
-                        {t("取消待确认回写")}
+                        {t("Cancel pending position update")}
                       </button>
                       {mapping.observedProgress != null ? (
                         <>
                           <p className="help">
                             {t(
-                              "Books 可能按页面保存位置，请先在 Books 中核对。",
+                              "Books may save the start of a page. Check the displayed position in Books first.",
                             )}
                             <br />
-                            {t("请求：{0}", [mapping.requestedCfi])}
+                            {t("Requested: {0}", [mapping.requestedCfi])}
                             <br />
-                            {t("实际保存：{0}", [
+                            {t("Saved position: {0}", [
                               mapping.observedCfi ||
-                                t("进度 {0}%（Books 未保存 CFI）", [
+                                t("Progress {0}% (Books has not saved a CFI)", [
                                   Math.round(
                                     (mapping.observedProgress || 0) * 100,
                                   ),
@@ -251,7 +248,7 @@ export function MacSync({
                               )
                             }
                           >
-                            {t("已核对，确认 Books 显示的位置")}
+                            {t("Confirm the position checked in Books")}
                           </button>
                         </>
                       ) : null}
@@ -265,7 +262,7 @@ export function MacSync({
       ) : null}
       {status.imports?.length ? (
         <details>
-          <summary>{t("等待 Books 确认导入")}</summary>
+          <summary>{t("Waiting for Books to confirm imports")}</summary>
           <ul>
             {status.imports.map((id) => (
               <li key={id}>
@@ -276,7 +273,7 @@ export function MacSync({
                     perform(() => window.reader?.macAction("retry-import", id))
                   }
                 >
-                  {t("重新提交导入")}
+                  {t("Retry import")}
                 </button>
               </li>
             ))}
@@ -284,20 +281,20 @@ export function MacSync({
         </details>
       ) : null}
       <details>
-        <summary>{t("手动核对映射")}</summary>
+        <summary>{t("Check mappings manually")}</summary>
         <p className="help">
           {t(
-            "只允许内容一致且未被其他云书占用的 Apple asset。内容不同的修订需要重新导入。",
+            "Only Apple assets with matching content and no other cloud mapping are allowed. Revisions with different content must be imported again.",
           )}
         </p>
         <label className="setting-row">
-          <span>{t("云端图书")}</span>
+          <span>{t("Cloud book")}</span>
           <select
-            aria-label={t("映射云书")}
+            aria-label={t("Map cloud book")}
             value={cloudId}
             onChange={(e) => setCloudId(e.target.value)}
           >
-            <option value="">{t("选择云书…")}</option>
+            <option value="">{t("Choose cloud book…")}</option>
             {books.map((book) => (
               <option key={book.id} value={book.id}>
                 {book.title}· {book.id}
@@ -306,13 +303,13 @@ export function MacSync({
           </select>
         </label>
         <label className="setting-row">
-          <span>{t("Apple Books 图书")}</span>
+          <span>{t("Apple Books item")}</span>
           <select
-            aria-label={t("映射 Apple asset")}
+            aria-label={t("Map Apple asset")}
             value={assetId}
             onChange={(e) => setAssetId(e.target.value)}
           >
-            <option value="">{t("选择 Apple asset…")}</option>
+            <option value="">{t("Choose Apple asset…")}</option>
             {status.assets?.map((asset) => (
               <option key={asset.id} value={asset.id}>
                 {asset.title}· {asset.id}
@@ -326,7 +323,7 @@ export function MacSync({
             perform(() => window.reader?.macAction("map", cloudId, assetId))
           }
         >
-          {t("校验正文并建立映射")}
+          {t("Verify content and create mapping")}
         </button>
       </details>
     </section>

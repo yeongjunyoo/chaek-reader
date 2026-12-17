@@ -28,7 +28,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
   await fs.writeFile(
     input,
     "Chapter one\n\n" +
-      "Synthetic upgrade retention paragraph. 中文测试。\n\n".repeat(500),
+      "Synthetic upgrade retention paragraph. 한국어 테스트입니다.\n\n".repeat(500),
   );
   const id = (await lib.import([input])).imported[0];
   await lib.save(id, {
@@ -36,7 +36,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
     mark: { id: "keep", type: "bookmark", text: "Preserve through upgrade" },
   });
   lib.close();
-  const installer = path.resolve("release/BooksPlus-Setup-0.5.0-x64.exe"),
+  const installer = path.resolve("release/Chaek-Setup-0.5.0-x64.exe"),
     bytes = await fs.readFile(installer),
     good = crypto.createHash("sha512").update(bytes).digest("base64");
   let corrupt = true,
@@ -46,9 +46,9 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
     if (req.url.startsWith("/latest.yml")) {
       const sha512 = corrupt ? Buffer.alloc(64).toString("base64") : good;
       res.end(
-        `version: 0.5.0\nfiles:\n  - url: BooksPlus-Setup-0.5.0-x64.exe\n    sha512: ${sha512}\n    size: ${bytes.length}\npath: BooksPlus-Setup-0.5.0-x64.exe\nsha512: ${sha512}\nreleaseDate: '2026-10-25T00:00:00.000Z'\n`,
+        `version: 0.5.0\nfiles:\n  - url: Chaek-Setup-0.5.0-x64.exe\n    sha512: ${sha512}\n    size: ${bytes.length}\npath: Chaek-Setup-0.5.0-x64.exe\nsha512: ${sha512}\nreleaseDate: '2026-10-25T00:00:00.000Z'\n`,
       );
-    } else if (req.url.startsWith("/BooksPlus-Setup-0.5.0-x64.exe")) {
+    } else if (req.url.startsWith("/Chaek-Setup-0.5.0-x64.exe")) {
       res.setHeader("content-length", bytes.length);
       streams.createReadStream(installer).pipe(res);
     } else {
@@ -61,7 +61,7 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
   let app;
   const launch = () =>
     electron.launch({
-      executablePath: path.join(installed, "Books+.exe"),
+      executablePath: path.join(installed, "Chaek.exe"),
       env: {
         ...process.env,
         READER_USER_DATA: user,
@@ -94,16 +94,16 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
         );
         require("node:fs").writeFileSync(
           updater._appUpdateConfigPath,
-          "updaterCacheDirName: booksplus-qa-update-cache\n",
+          "updaterCacheDirName: chaek-qa-update-cache\n",
         );
         const install = updater.quitAndInstall.bind(updater);
         updater.quitAndInstall = () => install(true, false); // Unattended QA: same installer, silent flags.
       },
       { url, installed, base },
     );
-    await page.getByRole("button", { name: "设置", exact: true }).click();
-    await page.getByRole("button", { name: "软件更新", exact: true }).click();
-    await page.getByRole("button", { name: "检查更新", exact: true }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Updates", exact: true }).click();
+    await page.getByRole("button", { name: "Check for updates", exact: true }).click();
     await page.waitForFunction(
       async () =>
         !["idle", "checking"].includes(
@@ -116,40 +116,40 @@ const { Library, atomicJson } = require("../desktop/library.cjs");
       "requests",
       requests,
     );
-    await page.getByText("发现新版本 0.5.0", { exact: true }).waitFor();
-    await page.getByRole("button", { name: "下载更新", exact: true }).click();
+    await page.getByText("Version 0.5.0 is available", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Download update", exact: true }).click();
     await page
-      .getByText("更新失败，可重试", { exact: true })
+      .getByText("Update failed. You can retry.", { exact: true })
       .waitFor({ timeout: 60000 });
     const failed = await page.evaluate(() => window.reader.updateStatus());
-    assert.match(failed.error, /校验/);
+    assert.match(failed.error, /checksum/i);
     assert.equal(
-      await page.getByRole("button", { name: "保存并重启安装" }).count(),
+      await page.getByRole("button", { name: "Save and restart to install" }).count(),
       0,
     );
     console.log("Real SHA512 mismatch blocked install");
     await page.screenshot({ path: path.join(base, "checksum-rejected.png") });
     corrupt = false;
-    await page.getByRole("button", { name: "检查更新", exact: true }).click();
-    await page.getByText("发现新版本 0.5.0", { exact: true }).waitFor();
-    await page.getByRole("button", { name: "下载更新", exact: true }).click();
+    await page.getByRole("button", { name: "Check for updates", exact: true }).click();
+    await page.getByText("Version 0.5.0 is available", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Download update", exact: true }).click();
     await page
-      .getByText("版本 0.5.0 已就绪", { exact: true })
+      .getByText("Version 0.5.0 is ready to install", { exact: true })
       .waitFor({ timeout: 60000 });
     await page.screenshot({ path: path.join(base, "update-ready.png") });
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+    await page.getByRole("button", { name: "Close settings", exact: true }).click();
     await page
-      .getByRole("button", { name: "阅读 Upgrade retention", exact: true })
+      .getByRole("button", { name: "Read Upgrade retention", exact: true })
       .click();
     await page.waitForSelector(".epub-container iframe");
     await page.waitForTimeout(1400);
     await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(150);
-    await page.getByRole("button", { name: "朗读设置", exact: true }).click();
-    await page.getByRole("button", { name: "软件更新", exact: true }).click();
+    await page.getByRole("button", { name: "Narration settings", exact: true }).click();
+    await page.getByRole("button", { name: "Updates", exact: true }).click();
     const exited = new Promise((r) => app.process().once("exit", r));
     await page
-      .getByRole("button", { name: "保存并重启安装", exact: true })
+      .getByRole("button", { name: "Save and restart to install", exact: true })
       .click();
     await exited;
     app = null;
