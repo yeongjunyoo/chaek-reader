@@ -3,6 +3,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const JSZip = require("jszip");
 const { XMLParser } = require("fast-xml-parser");
+const { DOMParser } = require("@xmldom/xmldom");
 const { CloudFiles } = require("./cloud-files.cjs");
 const { Formats, BUILTIN, CALIBRE, copyCompanions } = require("./formats.cjs");
 
@@ -158,6 +159,81 @@ async function recoverLocalJson(file, fallback, warnings) {
     );
     return fallback;
   }
+}
+
+// Extract a cover without opening the book in the reader. Apple Books export
+// publishes the small image separately so other devices never download the
+// book body merely to display its shelf.
+async function epubCover(bytes, maxBytes = 15 * 1024 * 1024) {
+  const zip = await JSZip.loadAsync(bytes);
+  const container = zip.file("META-INF/container.xml");
+  if (!container) return null;
+  const opfPath = xml.parse(await container.async("string")).container
+    ?.rootfiles?.rootfile;
+  const opfName = array(opfPath)[0]?.["full-path"];
+  const opfEntry = opfName && zip.file(opfName);
+  if (!opfEntry) return null;
+  const pkg = xml.parse(await opfEntry.async("string")).package;
+  const items = array(pkg?.manifest?.item);
+  const meta = array(pkg?.metadata?.meta).find((m) => m.name === "cover");
+  const resolve = (base, href) =>
+    path.posix.normalize(
+      path.posix.join(path.posix.dirname(base), decodeURIComponent(href)),
+    );
+  let image =
+    items.find((i) =>
+      String(i.properties || "")
+        .split(" ")
+        .includes("cover-image"),
+    ) ||
+    items.find((i) => i.id === meta?.content) ||
+    items.find(
+      (i) => /cover/i.test(i.id) && i["media-type"]?.startsWith("image/"),
+    );
+  // Some valid EPUBs omit all cover metadata and put their cover in the first
+  // spine document. Never use illustrations from later chapters as a cover.
+  if (!image) {
+    const ref = array(pkg?.spine?.itemref)[0];
+    const chapter = items.find(
+      (i) => i.id === ref?.idref && i["media-type"] === "application/xhtml+xml",
+    );
+    const entry = chapter && zip.file(resolve(opfName, chapter.href));
+    if (entry) {
+      const doc = new DOMParser({ onError: () => {} }).parseFromString(
+        await entry.async("string"),
+        "application/xml",
+      );
+      const node = Array.from(doc.getElementsByTagName("*")).find(
+        (n) => n.localName === "img" || n.localName === "image",
+      );
+      const href =
+        node?.getAttribute("src") ||
+        node?.getAttribute("href") ||
+        node?.getAttribute("xlink:href");
+      if (href) {
+        const wanted = resolve(resolve(opfName, chapter.href), href);
+        image = items.find(
+          (i) =>
+            i["media-type"]?.startsWith("image/") &&
+            resolve(opfName, i.href) === wanted,
+        );
+      }
+    }
+  }
+  if (!image) return null;
+  const name = resolve(opfName, image.href);
+  const entry = zip.file(name);
+  if (
+    !entry ||
+    !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(
+      image["media-type"],
+    )
+  )
+    return null;
+  const cover = await entry.async("nodebuffer");
+  return cover.length < maxBytes
+    ? { bytes: cover, mime: image["media-type"] }
+    : null;
 }
 
 class Library {
@@ -593,47 +669,10 @@ class Library {
     const cache = path.join(localDir, "covers", `${key}.json`);
     const old = await json(cache, null);
     if (old && old.revision === revision) return old.url || null;
-    const zip = await JSZip.loadAsync(bytes);
-    const container = zip.file("META-INF/container.xml");
-    if (!container) return null;
-    const opfPath = xml.parse(await container.async("string")).container
-      .rootfiles.rootfile;
-    const opfName = array(opfPath)[0]["full-path"];
-    const opfEntry = zip.file(opfName);
-    if (!opfEntry) return null;
-    const pkg = xml.parse(await opfEntry.async("string")).package;
-    const items = array(pkg.manifest?.item);
-    const meta = array(pkg.metadata?.meta).find((m) => m.name === "cover");
-    const image =
-      items.find((i) =>
-        String(i.properties || "")
-          .split(" ")
-          .includes("cover-image"),
-      ) ||
-      items.find((i) => i.id === meta?.content) ||
-      items.find(
-        (i) => /cover/i.test(i.id) && i["media-type"]?.startsWith("image/"),
-      );
-    let url = null;
-    if (image) {
-      const name = path.posix.normalize(
-        path.posix.join(
-          path.posix.dirname(opfName),
-          decodeURIComponent(image.href),
-        ),
-      );
-      const entry = zip.file(name);
-      if (
-        entry &&
-        ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(
-          image["media-type"],
-        )
-      ) {
-        const bytes = await entry.async("nodebuffer");
-        if (bytes.length < 15 * 1024 * 1024)
-          url = `data:${image["media-type"]};base64,${bytes.toString("base64")}`;
-      }
-    }
+    const cover = await epubCover(bytes);
+    const url = cover
+      ? `data:${cover.mime};base64,${cover.bytes.toString("base64")}`
+      : null;
     await atomicJson(cache, { url, revision });
     return url;
   }
@@ -875,4 +914,5 @@ module.exports = {
   readDevices,
   readExtraCatalog,
   newer,
+  epubCover,
 };

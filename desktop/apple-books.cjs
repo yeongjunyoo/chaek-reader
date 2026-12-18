@@ -13,6 +13,7 @@ const {
   within,
   mergeDevices,
   readDevices,
+  epubCover,
 } = require("./library.cjs");
 const exec = promisify(execFile);
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
@@ -223,6 +224,62 @@ class NativeBooks {
   }
   source(file) {
     return this.run("source", file);
+  }
+  cover(bytes) {
+    return new Promise((resolve, reject) => {
+      const child = spawn(this.binary, ["pdf-cover"], {
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+      let stdout = "", stderr = "", settled = false;
+      const fail = (error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        child.kill();
+        reject(error);
+      };
+      const timer = setTimeout(
+        () => fail(Error("PDF cover rendering timed out")),
+        45000,
+      );
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk) => {
+        stdout += chunk;
+        if (stdout.length > 5 * 1048576)
+          fail(Error("PDF cover exceeds the output limit"));
+      });
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk) => {
+        stderr = (stderr + chunk).slice(-1500);
+      });
+      child.on("error", fail);
+      child.stdin.on("error", (error) => {
+        if (error.code !== "EPIPE") fail(error);
+      });
+      child.on("close", (code) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (code !== 0) {
+          reject(Error(stderr || `PDF cover renderer exited ${code}`));
+          return;
+        }
+        try {
+          const result = JSON.parse(stdout);
+          if (result.mime !== "image/jpeg" || typeof result.data !== "string")
+            throw Error("Invalid PDF cover response");
+          const cover = Buffer.from(result.data, "base64");
+          resolve(
+            cover.length < 3 * 1024 * 1024
+              ? { bytes: cover, mime: result.mime }
+              : null,
+          );
+        } catch (error) {
+          reject(error);
+        }
+      });
+      child.stdin.end(bytes);
+    });
   }
   open(file) {
     return exec("/usr/bin/open", ["-a", "Books", file], { timeout: 15000 });
@@ -765,6 +822,50 @@ class AppleBooksSync {
           title: asset.ZTITLE,
           error: e.message,
         });
+      }
+    }
+    // Publish small covers alongside the immutable body. Existing mappings are
+    // backfilled once per source revision; browsing never needs the book body.
+    for (const [id, mapping] of Object.entries(state.mappings)) {
+      const asset = assets.get(mapping.assetId),
+        source = sourceInfo.get(mapping.assetId),
+        book = cloudBooks.get(id);
+      if (
+        !asset ||
+        !source ||
+        !book ||
+        deletedIds.has(id) ||
+        mapping.coverRevision === source.fingerprint
+      )
+        continue;
+      try {
+        const full = source.bytes
+          ? source
+          : await sourceBook(this.native, asset, null);
+        const cover =
+          full.ext === ".epub"
+            ? await epubCover(full.bytes, 3 * 1024 * 1024)
+            : await this.native.cover(full.bytes);
+        const sidecarFile = path.join(root, "catalog/extra", id + ".json");
+        const sidecar = await json(sidecarFile);
+        if (cover) {
+          const digest = hash(cover.bytes),
+            extension = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif" }[cover.mime];
+          if (!extension) throw Error("Unsupported cover image format");
+          const relative = `covers/${mapping.assetId}/${digest}${extension}`;
+          await writeContent(root, relative, cover.bytes);
+          sidecar.book.cover = { path: relative, revision: digest, sha256: digest };
+          book.cover_file = relative;
+          mapping.coverPath = relative;
+        } else {
+          delete sidecar.book.cover;
+          delete book.cover_file;
+          delete mapping.coverPath;
+        }
+        await atomicJson(sidecarFile, sidecar);
+        mapping.coverRevision = source.fingerprint;
+      } catch (e) {
+        this.status.issues.push({ id, title: book.title, error: `Cover: ${e.message}` });
       }
     }
     const devices = [state.device];

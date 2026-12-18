@@ -5,9 +5,10 @@ const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const JSZip = require("jszip");
-const { Library, atomicJson, json } = require("./helpers.cjs");
+const { Library, atomicJson, json, epubCover } = require("./helpers.cjs");
 const {
   AppleBooksSync,
+  NativeBooks,
   pointCFI,
   cfiKey,
   deepLink,
@@ -29,6 +30,35 @@ async function epub(text = "original", date = new Date("2020-01-01")) {
     opts,
   );
   zip.file("OPS/c1.xhtml", `<html><body><p>${text}</p></body></html>`, opts);
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+async function epubWithUndeclaredCover(first = true) {
+  const zip = await JSZip.loadAsync(await epub("undeclared"));
+  zip.file(
+    "OPS/book.opf",
+    await zip.file("OPS/book.opf").async("string").then((opf) => opf
+      .replace('<item id="c1" href="c1.xhtml"/>', '<item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="c2.xhtml" media-type="application/xhtml+xml"/><item id="art" href="front.png" media-type="image/png"/>')
+      .replace('<itemref idref="c1"/>', '<itemref idref="c1"/><itemref idref="c2"/>')),
+  );
+  zip.file("OPS/c1.xhtml", `<html><body>${first ? '<p>Title</p><img src="front.png"/>' : "<p>Chapter</p>"}</body></html>`);
+  zip.file("OPS/c2.xhtml", `<html><body>${first ? "<p>Text</p>" : '<img src="front.png"/>'}</body></html>`);
+  zip.file("OPS/front.png", Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"));
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+async function epubWithCover() {
+  const zip = await JSZip.loadAsync(await epub("cover"));
+  const file = "OPS/book.opf";
+  const opf = await zip.file(file).async("string");
+  zip.file(
+    file,
+    opf
+      .replace("</metadata>", '<meta name="cover" content="cover-image"/></metadata>')
+      .replace('<item id="c1" href="c1.xhtml"/>', '<item id="cover-image" href="cover.png" media-type="image/png" properties="cover-image"/><item id="c1" href="c1.xhtml"/>'),
+  );
+  zip.file(
+    "OPS/cover.png",
+    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"),
+  );
   return zip.generateAsync({ type: "nodebuffer" });
 }
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -740,4 +770,70 @@ test("Apple sync rebuilds its own corrupt sidecar after verifying content and is
     await fs.readFile(path.join(f.root, "catalog/extra/OTHER.json"), "utf8"),
     '{\n  "version": 2\n}CORRUPT',
   );
+});
+test("undeclared EPUB cover uses only an image from the first spine document", async () => {
+  const cover = await epubCover(await epubWithUndeclaredCover());
+  assert.equal(cover.mime, "image/png");
+  assert.equal(await epubCover(await epubWithUndeclaredCover(false)), null);
+});
+test("Apple EPUB covers publish separately and existing mappings backfill without the body", async (t) => {
+  const f = await setup(t);
+  await fs.writeFile(f.file, await epubWithCover());
+  await f.sync.cycle();
+  const file = path.join(f.root, "catalog/extra/APPLE1.json");
+  let sidecar = await json(file);
+  assert.equal(sidecar.book.cover.sha256, sha(await fs.readFile(path.join(f.root, sidecar.book.cover.path))));
+  const cover = await f.library.load().then(() => f.library.cover("APPLE1"));
+  assert.ok(cover.startsWith("data:image/png;base64,"));
+  // Simulate the persisted journal of a library exported before cover support.
+  const legacy = await json(f.sync.stateFile);
+  delete legacy.mappings.APPLE1.coverRevision;
+  await atomicJson(f.sync.stateFile, legacy);
+  delete sidecar.book.cover;
+  await atomicJson(file, sidecar);
+  await f.sync.cycle();
+  sidecar = await json(file);
+  await fs.rm(path.join(f.root, sidecar.book.content.path));
+  await f.library.load();
+  assert.ok((await f.library.cover("APPLE1")).startsWith("data:image/png;base64,"));
+});
+
+test("Apple PDF export publishes its rendered first-page cover", async (t) => {
+  const f = await setup(t);
+  f.asset.ZPATH = path.join(f.dir, "apple.pdf");
+  await fs.writeFile(f.asset.ZPATH, "%PDF-1.4\n%%EOF\n");
+  f.tables.ZAEANNOTATION = [];
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  f.native.cover = async () => ({ bytes: jpeg, mime: "image/jpeg" });
+  await f.sync.cycle();
+  const sidecar = await json(path.join(f.root, "catalog/extra/APPLE1.json"));
+  assert.equal(path.extname(sidecar.book.cover.path), ".jpg");
+  assert.deepEqual(await fs.readFile(path.join(f.root, sidecar.book.cover.path)), jpeg);
+});
+
+test("native PDF cover renders a real first page", { skip: process.platform !== "darwin" }, async () => {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Contents 4 0 R >>",
+    null,
+  ];
+  const stream = "0.1 0.8 0.4 rg 0 0 200 300 re f";
+  objects[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+  }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const native = new NativeBooks(path.resolve("build/native/booksplus-bridge"));
+  const cover = await native.cover(Buffer.from(pdf));
+  assert.equal(cover.mime, "image/jpeg");
+  assert.ok(cover.bytes.length > 1000);
+  assert.equal(cover.bytes[0], 0xff);
+  assert.equal(cover.bytes[1], 0xd8);
 });

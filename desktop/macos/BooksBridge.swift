@@ -3,6 +3,7 @@
 import Foundation
 import AppKit
 import CoreServices
+import PDFKit
 import SQLite3
 import Darwin
 
@@ -125,6 +126,31 @@ func source(_ url: URL) throws {
     }
     emit(["directory": isDir, "entries": entries.sorted { ($0["name"] as! String) < ($1["name"] as! String) }])
 }
+func pdfCover() throws {
+    let data = FileHandle.standardInput.readDataToEndOfFile()
+    guard data.count <= 536870912 else { throw NSError(domain: "PDF exceeds export limit", code: 20) }
+    guard let document = PDFDocument(data: data), let page = document.page(at: 0) else { throw NSError(domain: "PDF has no readable first page", code: 21) }
+    let bounds = page.bounds(for: .cropBox)
+    guard bounds.width > 0, bounds.height > 0 else { throw NSError(domain: "PDF first page is empty", code: 22) }
+    let scale = min(1200 / max(bounds.width, bounds.height), 3)
+    let size = NSSize(width: max(1, floor(bounds.width * scale)), height: max(1, floor(bounds.height * scale)))
+    let image = NSImage(size: size)
+    image.lockFocus()
+    NSColor.white.setFill()
+    NSRect(origin: .zero, size: size).fill()
+    guard let context = NSGraphicsContext.current?.cgContext else {
+        image.unlockFocus()
+        throw NSError(domain: "Cannot allocate PDF cover canvas", code: 23)
+    }
+    context.saveGState()
+    context.scaleBy(x: scale, y: scale)
+    context.translateBy(x: -bounds.origin.x, y: -bounds.origin.y)
+    page.draw(with: .cropBox, to: context)
+    context.restoreGState()
+    image.unlockFocus()
+    guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff), let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.85]) else { throw NSError(domain: "Cannot encode PDF cover", code: 24) }
+    emit(["mime": "image/jpeg", "data": jpeg.base64EncodedString()])
+}
 func watch(_ paths: [String]) {
     let callback: FSEventStreamCallback = { _, _, count, _, _, _ in emit(["changed": true, "count": count]) }
     let flags = FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagWatchRoot)
@@ -170,9 +196,10 @@ do {
     switch args.first {
     case "snapshot": snapshot()
     case "source": guard args.count == 2 else { fail("source PATH") }; try source(URL(fileURLWithPath: args[1]))
+    case "pdf-cover": guard args.count == 1 else { fail("pdf-cover reads PDF bytes on stdin") }; try pdfCover()
     case "watch": guard args.count > 1 else { fail("watch PATH...") }; watch(Array(args.dropFirst()))
     case "cloud-inspect": guard args.count == 2 else { fail("cloud-inspect JSON") }; try inspectCloud(args[1])
     case "cloud-release": guard args.count == 2 else { fail("cloud-release PATH") }; try releaseCloud(args[1])
-    default: fail("snapshot | source PATH | watch PATH... | cloud-inspect JSON | cloud-release PATH")
+    default: fail("snapshot | source PATH | pdf-cover | watch PATH... | cloud-inspect JSON | cloud-release PATH")
     }
 } catch { fail(error.localizedDescription + " (\(error))") }

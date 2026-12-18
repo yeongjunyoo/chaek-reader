@@ -182,6 +182,7 @@ The first sync may take time. The sync panel reports unavailable downloads, a bu
 | Content | Apple Books → Chaek | Chaek → Apple Books |
 | --- | --- | --- |
 | DRM-free EPUB and PDF books | Supported | Supported; may be imported into Apple Books |
+| EPUB and rendered PDF first-page covers | Supported as separate small images | Apple Books generates its own cover on import |
 | EPUB reading position | Supported | Experimental, best-effort; same content revision only |
 | PDF reading position | Supported | Not supported |
 | Bookmarks, highlights, notes, finished status | Supported | Not supported |

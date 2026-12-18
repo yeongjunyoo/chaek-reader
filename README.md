@@ -67,6 +67,7 @@ Read-aloud subtitles can float in a transparent, always-on-top window while you 
 Keep using Apple Books on your Mac. Chaek includes a companion bridge that reads Apple Books data and synchronizes supported content through a normal folder handled by your cloud provider's desktop client. It does **not** use a private Apple Books iCloud API or provide full iCloud synchronization.
 
 - **Import and export:** DRM-free EPUBs and PDFs can move between Apple Books and the designated Chaek library folder.
+- **Covers:** EPUB cover images and rendered first-page PDF covers sync as small separate files. Browsing does not download the book body just to display a cover.
 - **Reading positions:** positions export from Apple Books. For the same EPUB content revision, writing a position back is experimental and best-effort; Apple Books may align only to the start of a page and require confirmation.
 - **Annotations:** bookmarks, highlights, notes, and finished status export from Apple Books, but do not write back.
 - **PDF limitation:** PDF reading positions export from Apple Books, but PDF positions and annotations never write back.
