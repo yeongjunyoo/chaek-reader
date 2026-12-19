@@ -32,6 +32,7 @@ export function Settings({
   onChoose,
   onClose,
   onPreview,
+  previewing,
   onShowOverlay,
   onError,
   data,
@@ -45,6 +46,7 @@ export function Settings({
   onChoose: () => void;
   onClose: () => void;
   onPreview: () => void;
+  previewing: boolean;
   onShowOverlay: () => void;
   onError: (message: string) => void;
   data: LibraryData | null;
@@ -57,29 +59,19 @@ export function Settings({
     onChange({ voice: { ...voice, ...patch } });
   const updateSubtitle = (patch: Partial<SubtitleSettings>) =>
     onChange({ subtitles: { ...subtitle, ...patch } });
-  const pick = async (kind: "program" | "model") => {
-    try {
-      const file = await window.reader?.pick(kind);
-      if (file)
-        updateVoice(
-          kind === "program" ? { piperPath: file } : { modelPath: file },
-        );
-    } catch (e) {
-      onError(String(e));
-    }
-  };
   const [models, setModels] = useState<import("../types").ModelInfo[]>([]);
   const selectedModel = models.find((m) => m.id === voice.modelId);
   const engineVoices =
     voice.engine === "neural" && selectedModel
-      ? selectedModel.voices.map(([id, name, lang]) => ({
+      ? selectedModel.voices.map(([id, name]) => ({
           id: String(id),
           name,
-          lang,
+          lang: voice.language,
         }))
       : voices.filter(
           (v) =>
             v.engine === voice.engine &&
+            v.lang.startsWith(voice.language) &&
             (v.engine !== "neural" || v.modelId === voice.modelId),
         );
   useEffect(() => {
@@ -209,30 +201,43 @@ export function Settings({
           />
         ) : tab === "voice" ? (
           <>
-            <h3>{t("Narration voice")}</h3>
+            <h3>{t("Narration")}</h3>
+            <label className="setting-row">
+              <span>{t("Language")}</span>
+              <select
+                aria-label={t("Narration language")}
+                value={voice.language}
+                onChange={(e) => {
+                  const language = e.target.value as VoiceSettings["language"];
+                  const first = voices.find(
+                    (v) => v.engine === voice.engine && v.lang.startsWith(language),
+                  );
+                  updateVoice({
+                    language,
+                    voice:
+                      voice.engine === "neural"
+                        ? String(selectedModel?.defaultVoice ?? 0)
+                        : first?.id || "",
+                  });
+                }}
+              >
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+              </select>
+            </label>
             <div className="engine-tabs">
               {[
-                ["edge", t("Edge · Default")],
-                ["neural", t("Neural offline")],
-                ["native", t("System offline")],
-                ["piper", t("Piper local")],
+                ["edge", t("Online")],
+                ["neural", t("Local neural")],
+                ["native", t("System")],
               ].map(([id, label]) => (
                 <button
                   className={voice.engine === id ? "selected" : ""}
                   key={id}
                   onClick={() => {
-                    const first =
-                      voices.find(
-                        (v) =>
-                          v.engine === id &&
-                          (id !== "neural" || v.modelId === voice.modelId) &&
-                          v.lang.startsWith("zh"),
-                      ) ||
-                      voices.find(
-                        (v) =>
-                          v.engine === id &&
-                          (id !== "neural" || v.modelId === voice.modelId),
-                      );
+                    const first = voices.find(
+                      (v) => v.engine === id && v.lang.startsWith(voice.language),
+                    );
                     updateVoice({
                       engine: id as VoiceSettings["engine"],
                       voice:
@@ -248,145 +253,76 @@ export function Settings({
             </div>
             <p className="help">
               {voice.engine === "native"
-                ? t(
-                    "Use installed system voices without a network connection or separate model. On Windows, pitch is determined by the voice.",
-                  )
+                ? t("Use an installed system voice offline. Voice availability depends on this computer.")
                 : voice.engine === "neural"
-                  ? t(
-                      "Use ZipVoice for Chinese or mixed Chinese and English. For English, try Pocket TTS or the smaller Kitten Mini. All run on CPU without a GPU. Choose by listening.",
-                    )
-                  : voice.engine === "edge"
-                    ? t(
-                        "Use Edge online voices. Narration text is sent to Microsoft and requires a network connection. Service changes may affect availability.",
-                      )
-                    : t(
-                        "Use Piper CPU voices. Select your Piper executable, ONNX model and its configuration in the same folder. No GPU is needed. Subtitles follow each sentence.",
-                      )}
+                  ? t("Generate Korean or English narration on this computer. No text is uploaded. The first sentence takes longer while the model loads.")
+                  : t("Use Microsoft neural voices online. Narration text is sent to Microsoft and requires a network connection.")}
             </p>
+            <label className="setting-row">
+              <span>{t("Voice")}</span>
+              <select
+                aria-label={t("Narration voice")}
+                value={voice.voice}
+                onChange={(e) => updateVoice({ voice: e.target.value })}
+              >
+                <option value="">
+                  {engineVoices.length ? t("Choose a voice") : t("No voices found for this language")}
+                </option>
+                {engineVoices.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {t(v.name)}
+                  </option>
+                ))}
+              </select>
+            </label>
             {voice.engine === "neural" ? (
               <>
                 <label className="setting-row">
-                  <span>{t("Local model")}</span>
+                  <span>{t("Synthesis quality")}</span>
                   <select
-                    aria-label={t("Local speech model")}
-                    value={voice.modelId}
-                    onChange={(e) => {
-                      const model = models.find((m) => m.id === e.target.value);
-                      updateVoice({
-                        modelId: e.target.value,
-                        voice: String(model?.defaultVoice ?? 0),
-                      });
-                    }}
+                    aria-label={t("Synthesis quality")}
+                    value={voice.quality}
+                    onChange={(e) => updateVoice({ quality: e.target.value as VoiceSettings["quality"] })}
                   >
-                    {models.map((m) => (
-                      <option value={m.id} key={m.id}>
-                        {t(m.name)}
-                        {m.installed ? "" : t(" (not downloaded)")}
-                      </option>
-                    ))}
+                    <option value="fast">{t("Fast")}</option>
+                    <option value="balanced">{t("Balanced")}</option>
+                    <option value="high">{t("High")}</option>
                   </select>
                 </label>
-                {selectedModel?.qualitySteps ? (
-                  <label className="setting-row">
-                    <span>{t("Synthesis quality")}</span>
-                    <select
-                      aria-label={t("Synthesis quality")}
-                      value={voice.quality}
-                      onChange={(e) =>
-                        updateVoice({
-                          quality: e.target.value as VoiceSettings["quality"],
-                        })
-                      }
-                    >
-                      <option value="fast">{t("Fast · Less waiting")}</option>
-                      <option value="balanced">{t("Balanced")}</option>
-                      <option value="high">{t("Detailed · More waiting")}</option>
-                    </select>
-                  </label>
-                ) : null}
                 <label className="setting-row">
-                  <span>{t("Performance")}</span>
+                  <span>{t("CPU threads")}</span>
                   <select
                     aria-label={t("Local speech performance")}
                     value={voice.threads}
-                    onChange={(e) =>
-                      updateVoice({ threads: Number(e.target.value) })
-                    }
+                    onChange={(e) => updateVoice({ threads: Number(e.target.value) })}
                   >
-                    <option value="1">{t("Efficient · 1 thread")}</option>
-                    <option value="2">{t("Balanced · 2 threads")}</option>
-                    <option value="4">{t("Fast · 4 threads")}</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="4">4</option>
                   </select>
                 </label>
-                <p className="help">
-                  {t(
-                    "Models load when narration starts and unload after 2 minutes idle. The first sentence is slower; the next is prefetched. Subtitles follow actual audio sentence by sentence.",
-                  )}
-                </p>
               </>
             ) : null}
-            {voice.engine !== "piper" ? (
-              <label className="setting-row">
-                <span>{t("Voice")}</span>
-                <select
-                  aria-label={t("Narration voice")}
-                  value={voice.voice}
-                  onChange={(e) => updateVoice({ voice: e.target.value })}
-                >
-                  <option value="">
-                    {engineVoices.length ? t("Choose a voice") : t("No system voices found")}
-                  </option>
-                  {engineVoices.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {t(v.name)} · {v.lang}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <>
-                <label className="setting-row path-setting">
-                  <span>{t("Piper executable")}</span>
-                  <button
-                    title={voice.piperPath}
-                    onClick={() => pick("program")}
-                  >
-                    {voice.piperPath?.split(/[\\/]/).pop() || t("Choose executable…")}
-                  </button>
-                </label>
-                <label className="setting-row path-setting">
-                  <span>{t("Voice model")}</span>
-                  <button title={voice.modelPath} onClick={() => pick("model")}>
-                    {voice.modelPath?.split(/[\\/]/).pop() || t("Choose .onnx…")}
-                  </button>
-                </label>
-              </>
-            )}
             <Range
               label={t("Speed")}
               min={0.5}
-              max={3}
+              max={2}
               step={0.05}
               value={voice.rate}
               suffix="×"
               onChange={(rate) => updateVoice({ rate })}
             />
-            {voice.engine === "neural" &&
-            ["pocket-en", "zipvoice-distill"].includes(voice.modelId) ? (
-              <p className="help">
-                {t("Speed is adjusted during playback while preserving pitch.")}
-              </p>
+            {voice.engine === "edge" ? (
+              <Range
+                label={t("Pitch")}
+                min={-50}
+                max={50}
+                step={1}
+                value={voice.pitch}
+                suffix=" Hz"
+                onChange={(pitch) => updateVoice({ pitch })}
+              />
             ) : null}
-            <Range
-              label={t("Pitch")}
-              min={-50}
-              max={50}
-              step={1}
-              value={voice.pitch}
-              suffix=" Hz"
-              disabled={voice.engine !== "edge"}
-              onChange={(pitch) => updateVoice({ pitch })}
-            />
             <Range
               label={t("Volume")}
               min={0}
@@ -421,27 +357,19 @@ export function Settings({
               className="primary preview-button"
               onClick={onPreview}
               disabled={
-                voice.engine === "neural" &&
-                !models.some((m) => m.id === voice.modelId && m.installed)
+                !voice.voice ||
+                (voice.engine === "neural" && !selectedModel?.installed)
               }
             >
               <Volume2 size={16} />
-              {t("Preview voice")}
+              {previewing ? t("Stop preview") : t("Preview voice")}
             </button>
             <p className="help">
-              {t(
-                "System and Edge voices can highlight words using returned timings. Local models and macOS system voices follow actual audio sentence by sentence.",
-              )}
+              {t("Online and system voices can follow word timings when available. Local narration follows complete sentences and prefetches the next one.")}
             </p>
             <ModelManager
               onError={onError}
-              onUse={(m) =>
-                updateVoice({
-                  engine: "neural",
-                  modelId: m.id,
-                  voice: String(m.defaultVoice),
-                })
-              }
+              onUse={(m) => updateVoice({ engine: "neural", modelId: m.id, voice: String(m.defaultVoice) })}
             />
           </>
         ) : tab === "subtitles" ? (
@@ -511,7 +439,6 @@ export function Settings({
                 onChange={(e) => updateSubtitle({ font: e.target.value })}
               >
                 <option value="sans-serif">{t("System sans-serif")}</option>
-                <option value="serif">{t("Songti / SimSun")}</option>
                 <option value="monospace">{t("Monospace")}</option>
               </select>
             </label>

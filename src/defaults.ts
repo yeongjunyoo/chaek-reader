@@ -6,32 +6,32 @@ import type {
 } from "./types";
 export const readingDefaults: ReadSettings = {
   theme: "original",
-  font: "serif",
-  size: 21,
-  lineHeight: 1.8,
+  font: "apple",
+  size: 19,
+  lineHeight: 1.75,
   letterSpacing: 0,
-  paragraphSpacing: 0.8,
+  paragraphSpacing: 0.75,
   spread: true,
   scroll: false,
   brightness: 1,
   alignment: "justify",
   pageTurn: "curl",
   turnDuration: 550,
+  fontPresetVersion: 1,
 };
 export const voiceDefaults: VoiceSettings = {
   engine: "edge",
-  voice: "zh-CN-XiaoxiaoNeural",
+  voice: "ko-KR-SunHiNeural",
+  language: "ko",
   rate: 1,
   pitch: 0,
   volume: 0.8,
   sleep: 0,
-  piperPath: "",
-  modelPath: "",
   follow: true,
-  modelId: "zipvoice-distill",
+  modelId: "supertonic-3",
   threads: 2,
   quality: "balanced",
-  presetVersion: 2,
+  presetVersion: 3,
 };
 export const subtitleDefaults: SubtitleSettings = {
   size: 30,
@@ -56,11 +56,10 @@ export const themes: Record<
   focus: { name: "Focus", bg: "#171818", fg: "#d9d7d3" },
 };
 export const fontFamilies: Record<string, string> = {
-  serif:
-    '"Noto Serif CJK SC", "Noto Serif CJK KR", "Songti SC", "Nanum Myeongjo", "Batang", "SimSun", Georgia, serif',
+  apple:
+    '"Apple SD Gothic Neo", "Noto Sans KR Variable", "Malgun Gothic", sans-serif',
   sans:
-    '"PingFang SC", "Apple SD Gothic Neo", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif',
-  georgia:
-    'Georgia, "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", "Songti SC", "SimSun", serif',
-  kai: '"Kaiti SC", "KaiTi", "Nanum Myeongjo", "Batang", serif',
+    '"Noto Sans KR Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+  serif:
+    '"Noto Serif KR Variable", AppleMyungjo, "Nanum Myeongjo", Batang, serif',
 };

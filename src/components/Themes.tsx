@@ -89,10 +89,10 @@ export function Themes({
           aria-label={t("Reading font")}
           onChange={(e) => update({ font: e.target.value })}
         >
-          <option value="serif">{t("Songti / Serif")}</option>
-          <option value="sans">{t("System / Sans-serif")}</option>
-          <option value="georgia">Georgia</option>
-          <option value="kai">{t("Kaiti")}</option>
+          <option value="apple">Apple SD Gothic Neo</option>
+          <option value="sans">Noto Sans Korean</option>
+          <option value="serif">Noto Serif Korean</option>
+          <option value="original">{t("Book default")}</option>
         </select>
       </label>
       <Range

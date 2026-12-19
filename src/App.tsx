@@ -26,6 +26,7 @@ import type {
   Voice,
 } from "./types";
 import { readingDefaults, subtitleDefaults, voiceDefaults } from "./defaults";
+import { migrateReadingPreferences } from "./reader/preferences";
 import { Library } from "./components/Library";
 import { Settings } from "./components/Settings";
 import { migrateVoicePreferences } from "./speech/voicePreferences";
@@ -151,16 +152,16 @@ export default function App() {
         const found =
           voicesResult.status === "fulfilled" ? voicesResult.value.voices : [];
         setVoices(found);
-        const voice = migrateVoicePreferences(voiceDefaults, loaded.voice);
+        const voice = migrateVoicePreferences(voiceDefaults, loaded.voice, found);
         setSettings({
           ...loaded,
-          reading: { ...readingDefaults, ...loaded.reading },
+          reading: migrateReadingPreferences(readingDefaults, loaded.reading),
           voice,
           subtitles: { ...subtitleDefaults, ...loaded.subtitles },
         });
         if (
           library.status === "fulfilled" &&
-          (loaded.voice?.presetVersion ?? 0) < 2
+          (loaded.voice?.presetVersion ?? 0) < 3
         )
           window.reader?.saveSettings({ voice }).catch(showError);
         setBusy(false);
@@ -356,20 +357,19 @@ export default function App() {
     try {
       preview.current?.pause();
       const voice = { ...voiceDefaults, ...settingsRef.current.voice };
-      const language =
-        voices.find(
-          (v) =>
-            v.id === voice.voice &&
-            v.engine === voice.engine &&
-            (v.engine !== "neural" || v.modelId === voice.modelId),
-        )?.lang || "zh-CN";
+      const language = voice.engine === "neural"
+        ? voice.language
+        : voices.find(
+            (v) =>
+              v.id === voice.voice &&
+              v.engine === voice.engine &&
+              (v.engine !== "neural" || v.modelId === voice.modelId),
+          )?.lang || (voice.language === "en" ? "en-US" : "ko-KR");
       const result = await window.reader!.synthesize({
         ...voice,
         text: language.startsWith("en")
           ? "Open a book, and let the story come to you."
-          : language.startsWith("ja")
-            ? t("ほんをひらいて、ものがたりにみみをかたむけましょう。")
-            : t("Open a book, and let the story come to you."),
+          : "책을 펼치고, 이야기에 귀를 기울여 보세요.",
       });
       if (token !== previewGeneration.current) return;
       const player = (preview.current = new Audio(result.url));
@@ -493,6 +493,7 @@ export default function App() {
           onChoose={choose}
           onClose={closeSettings}
           onPreview={previewVoice}
+          previewing={previewing}
           onShowOverlay={() => window.reader?.showOverlay(true)}
           onError={showError}
         />

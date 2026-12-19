@@ -63,17 +63,18 @@ const assert = require("node:assert/strict");
     let neural = null;
     if (
       installed.some(
-        (model) => model.id === "kitten-mini-en" && model.installed,
+        (model) => model.id === "supertonic-3" && model.installed,
       )
     )
       neural = await win.evaluate(async () => {
         const v = (await window.reader.voices()).voices.find(
-          (v) => v.engine === "neural" && v.modelId === "kitten-mini-en",
+          (v) => v.engine === "neural" && v.modelId === "supertonic-3",
         );
         return window.reader.synthesize({
           engine: "neural",
           modelId: v.modelId,
           voice: v.id,
+          language: "en",
           text: "Chaek is running as a Mac application.",
           rate: 1,
           pitch: 0,
@@ -84,7 +85,7 @@ const assert = require("node:assert/strict");
     console.log(
       neural
         ? { packagedNeuralURL: neural.url, timing: neural.timing }
-        : "Optional Kitten model not installed; neural smoke skipped",
+        : "Optional Supertonic model not installed; neural smoke skipped",
     );
     const audio = await win.evaluate(async () => {
       const voices = (await window.reader.voices()).voices;

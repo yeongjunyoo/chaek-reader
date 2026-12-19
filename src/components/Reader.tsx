@@ -48,6 +48,7 @@ import {
   themes,
   voiceDefaults,
 } from "../defaults";
+import { resolveReadingPreferences } from "../reader/preferences";
 import { EpubView } from "../reader/EpubView";
 import { useNarration } from "../speech/useNarration";
 import { IconButton, Switch } from "./Primitives";
@@ -97,11 +98,13 @@ export function Reader({
   const [location, setLocation] = useState<Reading & { label?: string }>(
     book.state.reading || { progress: book.appleProgress },
   );
-  const [reading, setReading] = useState<ReadSettings>(() => ({
-    ...readingDefaults,
-    ...settings.reading,
-    ...book.state.preferences,
-  }));
+  const [reading, setReading] = useState<ReadSettings>(() =>
+    resolveReadingPreferences(
+      readingDefaults,
+      settings.reading,
+      book.state.preferences,
+    ),
+  );
   const [selection, setSelection] = useState<{
     cfi: string;
     text: string;
@@ -797,10 +800,7 @@ export function Reader({
                   v.engine === voice.engine &&
                   (v.engine !== "neural" || v.modelId === voice.modelId),
               )?.name || "",
-            ) ||
-              (voice.engine === "piper"
-                ? t("Piper local voice")
-                : t("Choose narration voice"))}
+            ) || t("Choose narration voice")}
           </span>
           <Settings2 size={14} />
         </button>

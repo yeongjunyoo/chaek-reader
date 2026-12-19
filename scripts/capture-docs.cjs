@@ -190,7 +190,7 @@ async function main() {
   await fs.mkdir(path.join(root, "covers"), { recursive: true });
   for (const [i, id] of imported.entries()) {
     const [title, author, en, bg, fg, category] = samples[i];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720"><rect width="480" height="720" fill="${bg}"/><circle cx="${i % 2 ? 400 : 100}" cy="520" r="200" fill="${fg}" opacity=".28"/><path d="M-80 590 Q150 350 560 500 L560 800H-80Z" fill="${fg}" opacity=".4"/><path d="M-40 680 Q220 410 540 610" fill="none" stroke="${fg}" stroke-width="2"/><rect x="34" y="35" width="412" height="650" fill="none" stroke="${fg}" opacity=".45"/><text x="62" y="95" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="14" letter-spacing="3">CHAEK · SAMPLE ${String(i + 1).padStart(2, "0")}</text><text x="60" y="190" fill="${fg}" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="${title.length > 12 ? 28 : 36}" font-weight="600">${title}</text><text x="62" y="235" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="14" letter-spacing="2">${en}</text><text x="62" y="300" fill="${fg}" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="19">${author}</text><text x="62" y="651" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="13" letter-spacing="3">ORIGINAL DEMO EDITION</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720"><rect width="480" height="720" fill="${bg}"/><circle cx="${i % 2 ? 400 : 100}" cy="520" r="200" fill="${fg}" opacity=".28"/><path d="M-80 590 Q150 350 560 500 L560 800H-80Z" fill="${fg}" opacity=".4"/><path d="M-40 680 Q220 410 540 610" fill="none" stroke="${fg}" stroke-width="2"/><rect x="34" y="35" width="412" height="650" fill="none" stroke="${fg}" opacity=".45"/><text x="62" y="95" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="14" letter-spacing="3">CHAEK · SAMPLE ${String(i + 1).padStart(2, "0")}</text><text x="60" y="190" fill="${fg}" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="${title.length > 12 ? 28 : 36}" font-weight="600">${title}</text><text x="62" y="235" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="14" letter-spacing="2">${en}</text><text x="62" y="300" fill="${fg}" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="19">${author}</text><text x="62" y="651" fill="${fg}" font-family="Segoe UI, sans-serif" font-size="13" letter-spacing="3">ORIGINAL DEMO EDITION</text></svg>`;
     await coverPage.setContent(`<style>body{margin:0}</style>${svg}`);
     await coverPage.screenshot({
       path: path.join(root, "covers", id + ".png"),
@@ -481,7 +481,7 @@ async function main() {
       await shot("settings-formats");
       await tab("Narration");
       await shot("settings-voice");
-      await page.getByRole("button", { name: "Neural offline", exact: true }).click();
+      await page.getByRole("button", { name: "Local neural", exact: true }).click();
       await shot("settings-models");
       await page
         .locator(".settings-content")

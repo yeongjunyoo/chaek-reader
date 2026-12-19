@@ -314,7 +314,7 @@ npm run package:mac:dmg             # macOS DMG and update ZIP
 node scripts/verify-release.cjs      # Artifact names, sizes, SHA-512, and blockmaps
 ```
 
-Artifacts are written to `release/`.
+Artifacts are written to `release/`. The package prehooks download the official Node 24.13.0 runtime for the target, verify the published SHA-256, and place it in `build/node-runtime/` for local neural speech. The runtime is not committed. The macOS minimum is 13.5 to match that runtime.
 
 | Platform | Required publication files |
 | --- | --- |

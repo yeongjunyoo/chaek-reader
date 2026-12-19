@@ -13,10 +13,12 @@ export type ReadSettings = {
   alignment: "justify" | "left";
   pageTurn: "curl" | "slide" | "fade" | "none";
   turnDuration: number;
+  fontPresetVersion?: number;
 };
 export type VoiceSettings = {
-  engine: "native" | "edge" | "piper" | "neural";
+  engine: "native" | "edge" | "neural";
   modelId: string;
+  language: "ko" | "en";
   threads: number;
   quality: "fast" | "balanced" | "high";
   presetVersion: number;
@@ -25,8 +27,6 @@ export type VoiceSettings = {
   pitch: number;
   volume: number;
   sleep: number;
-  piperPath: string;
-  modelPath: string;
   follow: boolean;
 };
 export type SubtitleSettings = {
@@ -158,7 +158,6 @@ export type ModelProgress = {
   error?: string;
 };
 export type ModelInfo = {
-  legacy?: boolean;
   qualitySteps?: Record<VoiceSettings["quality"], number>;
   id: string;
   name: string;
@@ -319,7 +318,6 @@ export interface ReaderAPI {
     platform: string;
   }>;
   synthesize(request: VoiceSettings & { text: string }): Promise<SpeechResult>;
-  pick(kind: "program" | "model"): Promise<string | null>;
   showOverlay(show: boolean): Promise<boolean>;
   publish(state: OverlayState): Promise<void>;
   overlayState(): Promise<OverlayState>;

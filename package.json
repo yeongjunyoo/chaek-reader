@@ -1,6 +1,6 @@
 {
   "name": "chaek-reader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Chaek desktop reader with cloud libraries, offline neural narration and desktop subtitles",
   "main": "desktop/main.cjs",
@@ -10,9 +10,12 @@
     "build": "tsc --noEmit && vite build",
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
+    "prepackage:win": "node scripts/ensure-node-runtime.mjs win32 x64",
     "package:win": "npm run build && electron-builder --win nsis portable --x64 --publish never",
+    "prepackage:mac": "node scripts/ensure-node-runtime.mjs darwin arm64",
     "package:mac": "npm run build:mac-helper && npm run build && electron-builder --mac dir --publish never",
     "build:mac-helper": "node scripts/build-mac-helper.mjs",
+    "prepackage:mac:dmg": "node scripts/ensure-node-runtime.mjs darwin arm64",
     "package:mac:dmg": "npm run build:mac-helper && npm run build && electron-builder --mac dmg zip --publish never",
     "postinstall": "node node_modules/electron/install.js",
     "test:mac": "node scripts/test-mac.cjs",
@@ -20,6 +23,9 @@
     "test:desktop": "node scripts/test-handoff.cjs",
     "test:i18n": "node scripts/test-i18n.cjs",
     "test:korean": "node scripts/test-korean.cjs",
+    "test:supertonic": "node scripts/test-supertonic.cjs",
+    "test:narration-ui": "node scripts/test-narration-ui.cjs",
+    "test:covers": "electron scripts/test-cover-performance.cjs",
     "test:sources": "node scripts/test-sources.cjs",
     "test:providers": "npm run build:mac-helper && node scripts/test-providers.cjs"
   },
@@ -35,6 +41,12 @@
       "package.json"
     ],
     "asar": true,
+    "extraResources": [
+      {
+        "from": "build/node-runtime",
+        "to": "node-runtime"
+      }
+    ],
     "win": {
       "target": [
         "nsis",
@@ -48,7 +60,7 @@
       "artifactName": "Chaek-${version}-${arch}.${ext}",
       "category": "public.app-category.books",
       "target": "dir",
-      "minimumSystemVersion": "13.0",
+      "minimumSystemVersion": "13.5",
       "icon": "desktop/icon.png",
       "hardenedRuntime": true,
       "extendInfo": {
@@ -68,7 +80,8 @@
     },
     "electronDist": "node_modules/electron/dist",
     "asarUnpack": [
-      "node_modules/sherpa-onnx*/**/*"
+      "node_modules/sherpa-onnx*/**/*",
+      "desktop/neural-worker.cjs"
     ],
     "nsis": {
       "oneClick": false,
@@ -89,6 +102,8 @@
     ]
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-kr": "5.3.2",
+    "@fontsource-variable/noto-serif-kr": "5.3.2",
     "@xmldom/xmldom": "^0.9.12",
     "electron-updater": "^6.8.11",
     "epubjs": "^0.3.93",
@@ -101,7 +116,7 @@
     "react-dom": "^19.3.1",
     "sanitize-html": "^2.18.1",
     "semver": "^7.8.5",
-    "sherpa-onnx-node": "1.13.8",
+    "sherpa-onnx-node": "2.0.4",
     "tar": "^7.5.22",
     "unbzip2-stream": "^1.4.3",
     "ws": "^8.22.0"

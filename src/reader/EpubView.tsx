@@ -15,6 +15,36 @@ import type { Sentence } from "../types";
 import { themes, fontFamilies } from "../defaults";
 import { sectionSentences } from "./text";
 
+let bundledFontCss: string | undefined;
+function koreanFontCss() {
+  if (bundledFontCss !== undefined) return bundledFontCss;
+  const rules: string[] = [];
+  for (const sheet of document.styleSheets) {
+    let entries: CSSRule[];
+    try {
+      entries = [...sheet.cssRules];
+    } catch {
+      continue;
+    }
+    for (const rule of entries) {
+      if (!(rule instanceof CSSFontFaceRule)) continue;
+      const family = rule.style.getPropertyValue("font-family");
+      if (!/Noto (Sans|Serif) KR Variable/.test(family)) continue;
+      rules.push(
+        rule.cssText.replace(
+          /url\((['"]?)([^)'"]+)\1\)/g,
+          (match, quote, url) =>
+            url.startsWith("data:")
+              ? match
+              : `url(${quote}${new URL(url, sheet.href || document.baseURI).href}${quote})`,
+        ),
+      );
+    }
+  }
+  bundledFontCss = rules.join("\n");
+  return bundledFontCss;
+}
+
 function point(cfi: string) {
   const value = new EpubCFI(cfi);
   value.collapse(true);
@@ -195,23 +225,30 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
         body: {
           color: `${t.fg} !important`,
           background: `${t.bg} !important`,
-          "font-family": `${fontFamilies[s.font] || fontFamilies.serif} !important`,
+          ...(s.font === "original"
+            ? {}
+            : {
+                "font-family": `${fontFamilies[s.font] || fontFamilies.apple} !important`,
+              }),
           "font-size": `${s.size}px !important`,
           "line-height": `${s.lineHeight} !important`,
           "letter-spacing": `${s.letterSpacing}px !important`,
           "font-weight": s.theme === "bold" ? "600 !important" : "normal",
+          "font-synthesis": "none",
           "text-align": `${s.alignment} !important`,
+          "word-break": "keep-all",
+          "overflow-wrap": "break-word",
           padding:
             (bookRef.current?.packaging?.metadata?.layout === "pre-paginated"
               ? "0"
-              : "0 30px") + " !important",
+              : "0 clamp(24px, 6vw, 64px)") + " !important",
         },
         p: {
           "font-size": "1em !important",
           "line-height": `${s.lineHeight} !important`,
           "margin-bottom": `${s.paragraphSpacing}em !important`,
         },
-        "h1,h2,h3": { "line-height": "1.5 !important" },
+        "h1,h2,h3": { "line-height": "1.45 !important" },
         a: { color: "inherit" },
       });
       rendition.themes.fontSize(s.size + "px");
@@ -252,6 +289,10 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
         });
         renditionRef.current = rendition;
         rendition.hooks.content.register((contents: Contents) => {
+          const style = contents.document.createElement("style");
+          style.dataset.chaekFonts = "korean";
+          style.textContent = koreanFontCss();
+          contents.document.head.appendChild(style);
           for (const event of ["wheel", "touchmove"])
             contents.document.addEventListener(
               event,

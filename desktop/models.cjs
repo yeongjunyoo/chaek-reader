@@ -5,14 +5,24 @@ const crypto = require("node:crypto");
 const { Readable, Transform } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 const { fork } = require("node:child_process");
-const utilityProcess =
-  process.type === "browser" ? require("electron").utilityProcess : null;
 const tar = require("tar");
 const unbz2 = require("unbzip2-stream");
 const { MODELS } = require("./model-catalog.cjs");
+const electron = process.type === "browser" ? require("electron") : null;
 class Models {
   constructor(dir, notify = () => {}) {
     this.dir = dir;
+    this.nodePath =
+      process.env.READER_NODE_PATH ||
+      (electron
+        ? electron.app.isPackaged
+          ? path.join(
+              process.resourcesPath,
+              "node-runtime",
+              process.platform === "win32" ? "node.exe" : "node",
+            )
+          : "node"
+        : process.execPath);
     this.notify = notify;
     this.jobs = new Map();
     this.pending = new Map();
@@ -29,12 +39,11 @@ class Models {
           progress: this.jobs.get(m.id)?.progress,
         })),
       )
-    ).filter((model) => !model.legacy || model.installed);
+    );
   }
   async install(id) {
     const model = MODELS.find((m) => m.id === id);
     if (!model) throw Error("Unknown model");
-    if (model.legacy) throw Error("This legacy model is no longer recommended. Download a newer local model.");
     if (this.jobs.has(id)) return;
     const controller = new AbortController(),
       job = {
@@ -124,16 +133,7 @@ class Models {
           path.join(staging, asset.name),
           path.join(folder, asset.name),
         );
-      for (const file of model.requiredFiles ||
-        (model.kind === "kokoro"
-          ? [
-              "model.int8.onnx",
-              "tokens.txt",
-              "voices.bin",
-              "lexicon-zh.txt",
-              "espeak-ng-data",
-            ]
-          : [model.model, "tokens.txt", "espeak-ng-data"]))
+      for (const file of model.requiredFiles)
         await fs.access(path.join(folder, file));
       await fs.writeFile(
         path.join(folder, "installed.json"),
@@ -181,6 +181,7 @@ class Models {
   async generate({
     modelId,
     voice,
+    language,
     text,
     rate,
     threads = 2,
@@ -190,14 +191,8 @@ class Models {
     const model = MODELS.find((m) => m.id === modelId);
     if (!model || !model.voices.some((v) => String(v[0]) === String(voice)))
       throw Error("Choose a valid local model and voice");
-    if (
-      model.languages?.length === 1 &&
-      model.languages[0] === "en" &&
-      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
-        text,
-      )
-    )
-      throw Error("This model supports English only. For Chinese, choose Edge or ZipVoice Chinese and English.");
+    if (!model.languages?.includes(language))
+      throw Error("Choose Korean or English narration");
     if (!["fast", "balanced", "high"].includes(quality))
       throw Error("Invalid synthesis quality");
     await fs
@@ -210,20 +205,27 @@ class Models {
       const workerKey = `${modelId}:${threads}`;
       if (this.worker && this.workerKey !== workerKey) await this.stopWorker();
       if (!this.worker) {
-        // Native inference can terminate its host on malformed input. Keep it
-        // outside Electron's main process, including when packaged in ASAR.
-        const script = path.join(__dirname, "neural-worker.cjs");
-        const worker = (this.worker = utilityProcess
-          ? utilityProcess.fork(script, [], {
-              stdio: "ignore",
-              serviceName: "Chaek Speech",
-            })
-          : fork(script, [], {
-              execArgv: [],
-              windowsHide: true,
-              stdio: ["ignore", "ignore", "ignore", "ipc"],
-            }));
+        // Electron's own runtimes disallow sherpa's external buffers. Use a real
+        // Node executable while keeping native inference outside the main process.
+        const script = path
+          .join(__dirname, "neural-worker.cjs")
+          .replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
+        const worker = (this.worker = fork(script, [], {
+          execPath: this.nodePath,
+          execArgv: [],
+          windowsHide: true,
+          stdio: ["ignore", "pipe", "pipe", "ipc"],
+          ...(process.type === "browser"
+            ? { env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } }
+            : {}),
+        }));
         this.workerKey = workerKey;
+        this.workerLog = "";
+        const capture = (chunk) => {
+          this.workerLog = (this.workerLog + chunk.toString()).slice(-8000);
+        };
+        worker.stdout.on("data", capture);
+        worker.stderr.on("data", capture);
         let resolveReady, rejectReady;
         worker.ready = new Promise((resolve, reject) => {
           resolveReady = resolve;
@@ -250,11 +252,15 @@ class Models {
           }
         });
         const fail = (e) => {
-          rejectReady(e);
+          const detail = this.workerLog?.trim();
+          const failure = detail
+            ? Error(`${e.message || e}\n${detail}`)
+            : e;
+          rejectReady(failure);
           for (const [id, p] of this.pending) {
             if (p.worker === worker) {
               clearTimeout(p.timer);
-              p.reject(e);
+              p.reject(failure);
               this.pending.delete(id);
             }
           }
@@ -284,13 +290,13 @@ class Models {
             dir: path.join(this.dir, modelId),
             text,
             voice,
+            language,
             rate,
             threads: Math.max(1, Math.min(4, Math.round(threads))),
             quality,
             file,
           };
-          if (utilityProcess) this.worker.postMessage(payload);
-          else this.worker.send(payload);
+          this.worker.send(payload);
         });
       } finally {
         this.idleTimer = setTimeout(() => this.stopWorker(), 120000);

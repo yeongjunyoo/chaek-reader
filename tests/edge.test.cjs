@@ -8,8 +8,8 @@ const os = require("node:os");
 const { synthesizeEdge } = require("../desktop/edge-client.cjs");
 const { generateSecMsGecToken_V2 } = require("../desktop/edge-gec.cjs");
 const config = {
-  voice: "zh-CN-XiaoxiaoNeural",
-  lang: "zh-CN",
+  voice: "ko-KR-SunHiNeural",
+  lang: "ko-KR",
   rate: "+20%",
   pitch: "+5Hz",
 };

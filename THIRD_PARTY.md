@@ -5,6 +5,7 @@ Chaek is an independent fork of [EveningStudy/books-plus](https://github.com/Eve
 | Component | Upstream | License |
 | --- | --- | --- |
 | Electron | https://github.com/electron/electron | MIT and bundled notices |
+| Node.js 24.13.0 | https://nodejs.org/ | MIT; official LICENSE packaged as `resources/node-runtime/NODE-LICENSE.txt` |
 | React | https://github.com/facebook/react | MIT |
 | epub.js | https://github.com/futurepress/epub.js | BSD-2-Clause |
 | PDF.js | https://github.com/mozilla/pdf.js | Apache-2.0 |
@@ -12,11 +13,13 @@ Chaek is an independent fork of [EveningStudy/books-plus](https://github.com/Eve
 | fast-xml-parser | https://github.com/NaturalIntelligence/fast-xml-parser | MIT |
 | xmldom | https://github.com/xmldom/xmldom | MIT |
 | Lucide | https://github.com/lucide-icons/lucide | ISC |
+| Noto Sans KR | https://github.com/fontsource/fontsource/tree/main/fonts/variable/noto-sans-kr | SIL OFL-1.1; notice in `desktop/licenses/` |
+| Noto Serif KR | https://github.com/fontsource/fontsource/tree/main/fonts/variable/noto-serif-kr | SIL OFL-1.1; notice in `desktop/licenses/` |
 | marked | https://github.com/markedjs/marked | MIT |
 | sanitize-html | https://github.com/apostrophecms/sanitize-html | MIT |
 | ws | https://github.com/websockets/ws | MIT |
 | Edge GEC helper | https://github.com/SchneeHertz/node-edge-tts/blob/master/src/drm.ts | MIT (adapted in `desktop/edge-gec.cjs`; notice in `desktop/licenses/`) |
-| sherpa-onnx 1.13.8 | https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8 | Apache-2.0 and native component licenses |
+| sherpa-onnx 2.0.4 | https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.4 | Apache-2.0 and native component licenses |
 | ONNX Runtime | https://github.com/microsoft/onnxruntime | MIT and third-party notices |
 | espeak-ng | https://github.com/espeak-ng/espeak-ng | GPL-3.0-or-later |
 | node-tar | https://github.com/isaacs/node-tar | ISC |
@@ -24,17 +27,15 @@ Chaek is an independent fork of [EveningStudy/books-plus](https://github.com/Eve
 
 Native license texts are retained under `desktop/licenses/` and packaged with the app. Upstream native sources and build instructions are at the linked repositories. Applicable GPL components retain their own terms and source-distribution requirements. The MIT License covers authored Chaek and upstream Books+ code, not all combined binaries.
 
-Models download separately from curated sherpa-onnx release assets, with pinned SHA-256, and retain upstream license files. They are not committed or bundled:
+Supertonic 3 downloads separately from a curated sherpa-onnx release asset with a pinned SHA-256. It is not committed or bundled. The archive retains its README and OpenRAIL-M LICENSE, and a copy is included at `desktop/licenses/supertonic-3-OpenRAIL-M.txt`.
 
-- ZipVoice Distill INT8: [ZipVoice (Apache-2.0)](https://github.com/k2-fsa/ZipVoice), [runtime instructions](https://k2-fsa.github.io/sherpa/onnx/tts/zipvoice.html). Uses the upstream archive's `news-female.wav` and `news-female-2.wav` references and transcripts; no celebrity reference is offered. The news reference provenance is as provided in the upstream examples; do not infer a separate voice license from the model license. Vocos is downloaded separately from the runtime's vocoder release, with its own fixed SHA-256.
-- Pocket TTS: [Kyutai model (CC-BY-4.0)](https://huggingface.co/kyutai/pocket-tts), ONNX conversion by [KevinAHM](https://github.com/KevinAHM/pocket-tts-onnx-export), packaged by sherpa-onnx. Chaek uses the January 2026 English model in full precision. The model archive retains its README and LICENSE; its example recordings include noncommercial material and are **not selectable or used**. Selected references are separately downloaded at a pinned revision from [Kyutai TTS voices](https://huggingface.co/kyutai/tts-voices): Alba MacKenna, `alba-mackenna/casual.wav`, [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), unmodified; Bill Boerst, `voice-zero/bill_boerst.wav` (Voice-Zero / LibriVox), CC0, unmodified. See the [voice attribution and license list](https://huggingface.co/kyutai/tts-voices/blob/main/README.md).
-- Kitten Mini 0.8: [KittenML model (Apache-2.0)](https://huggingface.co/KittenML/kitten-tts-mini-0.8), [source](https://github.com/KittenML/KittenTTS). Uses eight upstream preset voices, with sherpa-onnx's compatible voice bank.
-- Legacy installed Kokoro: [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/LICENSE), [runtime instructions](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html).
-- Legacy installed Piper Lessac: [model card and dataset license](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/medium/MODEL_CARD); do not assume the model has the runtime license. Legacy models are no longer offered for download.
+- [Supertonic 3 model](https://huggingface.co/supertone-oss-archive/supertonic-3), [archived source](https://github.com/supertone-oss-archive/supertonic), [sherpa-onnx runtime guide](https://k2-fsa.github.io/sherpa/onnx/tts/all/Korean/supertonic-3-ko.html).
+- Model weights use **BigScience OpenRAIL-M**, including Attachment A use restrictions. Selecting **Accept license & download** acknowledges those model terms. Do not present generated speech as a human recording; generated narration is identified as AI-generated in the model description and documentation.
+- Only the ten fixed presets are exposed. Voice cloning and reference-audio upload are not included.
 - Calibre is installed separately, invoked through `ebook-convert`, and not bundled. See [Calibre source](https://github.com/kovidgoyal/calibre).
 - Microsoft voices and services follow their own terms; Edge access uses a third-party client.
 
-Chaek is independent of Apple and Microsoft. No Apple fonts, purchased books, user annotations, or personal cloud data are redistributed.
+Chaek is independent of Apple and Microsoft. Apple SD Gothic Neo is referenced only when already installed on macOS and is not extracted or redistributed. Noto Korean fonts are bundled under SIL OFL-1.1. No purchased books, user annotations, or personal cloud data are redistributed.
 
 ## Mac integration provenance
 

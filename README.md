@@ -25,10 +25,10 @@ The interface is English-only. Its visual direction uses open cover shelves and 
 ## Read your way
 
 - **One shelf, many folders:** combine local folders and desktop-synced iCloud Drive, OneDrive, or Google Drive folders. No Chaek account or server is required.
-- **Flexible typography:** six themes; adjustable fonts, size, spacing, and brightness; single- or two-page layouts; paged or scrolling reading; optional page animations.
+- **Korean-first typography:** bundled Noto Sans KR and Noto Serif KR, Apple SD Gothic Neo on macOS, or the book's own font; adjustable size, spacing, margins, themes, and one- or two-page layouts.
 - **Bookmarks, highlights, and notes:** annotate EPUB text, search within a book, and jump through its table of contents. PDFs support search and bookmarks, but not text highlights yet.
 - **More than EPUB:** open PDF, KEPUB, TXT, Markdown, HTML, FB2, CBZ, and CBT. With [Calibre](https://calibre-ebook.com/download) installed, convert MOBI, AZW3, DOCX, RTF, and other supported formats.
-- **Korean reading scenario:** Korean-language DRM-free EPUBs and text-based PDFs are supported test scenarios for the redesign. Actual rendering depends on each document's fonts, markup, and construction; complex or scanned PDFs may need different fonts or OCR and are not guaranteed to render perfectly.
+- **Korean reading scenario:** Korean-language DRM-free EPUBs and text-based PDFs are supported test scenarios. Korean word-boundary line breaking is preserved. Actual rendering still depends on each document's markup and construction; complex or scanned PDFs may need OCR.
 
 <table>
   <tr>
@@ -51,7 +51,7 @@ The interface is English-only. Its visual direction uses open cover shelves and 
 
 ## Listen with desktop subtitles
 
-Choose online Microsoft Edge voices, offline system voices, or downloadable local neural models such as ZipVoice, Pocket TTS, and Kitten. Local models run on the CPU and keep book text on your computer. Adjust speed, volume, sleep timer, and automatic page turns.
+Choose Korean or English narration with online Microsoft neural voices, offline system voices, or the optional Supertonic 3 local model. Supertonic runs on the CPU and keeps book text on your computer. Adjust speed, volume, sleep timer, and automatic page turns.
 
 Read-aloud subtitles can float in a transparent, always-on-top window while you use another app. Customize their appearance, lock the window to let clicks pass through, and control playback without returning to the reader.
 
@@ -100,7 +100,7 @@ Download the current release from [Releases](https://github.com/yeongjunyoo/chae
 2. Add books with **Add books**, or use an existing compatible library.
 3. Select a cover to start reading. Progress and annotations save automatically.
 
-The Windows builds are currently unsigned, so SmartScreen may warn you. Fresh installations store application settings in `%APPDATA%\Chaek` on Windows and `~/Library/Application Support/Chaek` on macOS. The macOS build requires macOS 13 or later; see the [user guide](docs/GUIDE.md#install) for signing and update details.
+The Windows builds are currently unsigned, so SmartScreen may warn you. Fresh installations store application settings in `%APPDATA%\Chaek` on Windows and `~/Library/Application Support/Chaek` on macOS. The macOS build requires macOS 13.5 or later; see the [user guide](docs/GUIDE.md#install) for signing and update details.
 
 ## Build from source
 

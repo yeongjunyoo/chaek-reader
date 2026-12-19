@@ -246,6 +246,7 @@ class Library {
     this.active = new Set();
     this.opening = new Set();
     this.epochs = new Map();
+    this.coverPending = new Map();
     this.importQueue = Promise.resolve();
   }
   async init() {
@@ -522,7 +523,7 @@ class Library {
         valid: !!b.file && !b.file.startsWith("unvalidated-books/"),
         exportStatus: b.export_status,
         contentRevision: b._revision,
-        coverKey: `${this.libraryKey}:${b.asset_id}:${b._revision || ""}:${this.downloads[b.asset_id]?.lastReadAt || ""}`,
+        coverKey: `${this.libraryKey}:${b.asset_id}:${b._revision || ""}:${b.cover_file || ""}:${this.downloads[b.asset_id]?.lastReadAt || ""}`,
         storage: {
           ...(this.storage.get(b.asset_id) || {
             state: "missing",
@@ -620,9 +621,30 @@ class Library {
       this.opening.delete(id);
     }
   }
-  async cover(id) {
+  async cover(id, optimize) {
     const item = this.items.get(id);
     if (!item) return null;
+    const cacheKey = crypto
+      .createHash("sha256")
+      .update(`${id}:${item._revision || ""}:${item.cover_file || ""}:thumbnail-v1`)
+      .digest("hex");
+    const cacheFile = path.join(this.localDir, "cover-cache", `${cacheKey}.json`);
+    const cached = await json(cacheFile, null);
+    if (cached) return cached.url || null;
+    if (this.coverPending.has(cacheKey)) return this.coverPending.get(cacheKey);
+    const work = this.loadCover(id, item)
+      .then(async (url) => {
+        const thumbnail = url && optimize ? await optimize(url) : url;
+        // A cover may be extracted when the book is first opened. Never pin a
+        // miss permanently; the reader's lastReadAt key triggers that retry.
+        if (thumbnail) await atomicJson(cacheFile, { url: thumbnail });
+        return thumbnail || null;
+      })
+      .finally(() => this.coverPending.delete(cacheKey));
+    this.coverPending.set(cacheKey, work);
+    return work;
+  }
+  async loadCover(id, item) {
     if (item.cover_file) {
       const file = within(this.config.root, item.cover_file);
       const real = await fs.realpath(file),

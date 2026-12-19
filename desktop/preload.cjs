@@ -47,7 +47,6 @@ contextBridge.exposeInMainWorld("reader", {
   saveSettings: (patch) => ipcRenderer.invoke("settings:save", patch),
   voices: () => ipcRenderer.invoke("speech:voices"),
   synthesize: (request) => ipcRenderer.invoke("speech:generate", request),
-  pick: (kind) => ipcRenderer.invoke("speech:pick", kind),
   showOverlay: (show) => ipcRenderer.invoke("overlay:show", show),
   publish: (state) => ipcRenderer.invoke("overlay:publish", state),
   overlayState: () => ipcRenderer.invoke("overlay:get"),

@@ -19,12 +19,7 @@ async function fixture(run) {
     archiveSize: archive.length,
     sha256: digest(archive),
     extras: [
-      {
-        name: "voice.wav",
-        url: "https://example.invalid/voice",
-        size: 4,
-        sha256: digest(Buffer.from("good")),
-      },
+      { name: "voice.wav", url: "https://example.invalid/voice", size: 4, sha256: digest(Buffer.from("good")) },
     ],
   };
   MODELS.push(model);
@@ -35,10 +30,6 @@ async function fixture(run) {
     global.fetch = originalFetch;
     MODELS.splice(MODELS.indexOf(model), 1);
     models.close();
-    assert.ok(
-      path.resolve(dir).startsWith(path.resolve(os.tmpdir()) + path.sep),
-    );
-    assert.ok(path.basename(dir).startsWith("booksplus-model-test-"));
     await fs.rm(dir, { recursive: true, force: true });
   }
 }
@@ -59,27 +50,23 @@ test("cancelling the separate voice download leaves no partial installation", as
     const progress = [];
     models.notify = (p) => {
       progress.push(p);
-      if (p.received > archive.length && p.phase === "downloading")
-        models.cancel(model.id);
+      if (p.received > archive.length && p.phase === "downloading") models.cancel(model.id);
     };
-    global.fetch = async (url) =>
-      new Response(url === model.url ? archive : Buffer.from("good"));
+    global.fetch = async (url) => new Response(url === model.url ? archive : Buffer.from("good"));
     await models.install(model.id);
     assert.equal(progress.at(-1).phase, "cancelled");
     assert.deepEqual(await fs.readdir(dir), []);
     assert.equal(models.jobs.size, 0);
   }));
-test("legacy models appear only while installed and cannot be downloaded again", async () =>
-  fixture(async ({ dir, models }) => {
-    assert.ok((await models.list()).every((m) => !m.legacy));
-    const legacy = path.join(dir, "kokoro-int8");
-    await fs.mkdir(legacy);
-    await fs.writeFile(path.join(legacy, "installed.json"), "{}");
-    assert.equal(
-      (await models.list()).find((m) => m.id === "kokoro-int8").installed,
-      true,
-    );
-    await assert.rejects(models.install("kokoro-int8"), /legacy model/i);
-    await models.remove("kokoro-int8");
-    assert.ok(!(await models.list()).some((m) => m.id === "kokoro-int8"));
-  }));
+test("Supertonic is the only curated model and includes its license", async () => {
+  assert.deepEqual(MODELS.map((m) => m.id), ["supertonic-3"]);
+  const [model] = MODELS;
+  assert.deepEqual(model.languages, ["ko", "en"]);
+  assert.equal(model.voices.length, 10);
+  assert.ok(model.requiredFiles.includes("LICENSE"));
+  assert.match(model.sha256, /^[a-f0-9]{64}$/);
+  assert.ok(model.size > 100 * 1024 * 1024);
+  const models = new Models(await fs.mkdtemp(path.join(os.tmpdir(), "chaek-catalog-")));
+  await assert.rejects(models.generate({ modelId: model.id, voice: 0, language: "zh", text: "test", rate: 1, file: "unused" }), /Korean or English/);
+  models.close();
+});

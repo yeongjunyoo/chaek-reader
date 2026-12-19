@@ -532,9 +532,9 @@ class Shelf {
     const r = this.route(id);
     return r.lib.read(r.id);
   }
-  cover(id) {
+  cover(id, optimize) {
     const r = this.route(id);
-    return r.lib.cover(r.id);
+    return r.lib.cover(r.id, optimize);
   }
   closed(id) {
     const r = this.route(id);

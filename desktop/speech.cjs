@@ -79,16 +79,13 @@ class NativeWorker {
   }
 }
 const EDGE_VOICES = [
-  ["zh-CN-XiaoxiaoNeural", "Xiaoxiao · Chinese female", "zh-CN"],
-  ["zh-CN-YunxiNeural", "Yunxi · Chinese male", "zh-CN"],
-  ["zh-CN-YunjianNeural", "Yunjian · Chinese male", "zh-CN"],
-  ["zh-CN-XiaoyiNeural", "Xiaoyi · Chinese female", "zh-CN"],
-  ["zh-TW-HsiaoChenNeural", "HsiaoChen · Taiwanese female", "zh-TW"],
-  ["zh-HK-HiuMaanNeural", "HiuMaan · Cantonese female", "zh-HK"],
-  ["en-GB-SoniaNeural", "Sonia · UK female", "en-GB"],
+  ["ko-KR-SunHiNeural", "SunHi · Korean female", "ko-KR"],
+  ["ko-KR-YuJinNeural", "YuJin · Korean female", "ko-KR"],
+  ["ko-KR-InJoonNeural", "InJoon · Korean male", "ko-KR"],
+  ["ko-KR-HyunsuNeural", "Hyunsu · Korean male", "ko-KR"],
   ["en-US-AriaNeural", "Aria · US female", "en-US"],
   ["en-US-GuyNeural", "Guy · US male", "en-US"],
-  ["ja-JP-NanamiNeural", "Nanami · Japanese female", "ja-JP"],
+  ["en-GB-SoniaNeural", "Sonia · UK female", "en-GB"],
 ].map(([id, name, lang]) => ({ id, name, lang, engine: "edge" }));
 class Speech {
   constructor(cacheDir, script, models) {
@@ -104,7 +101,7 @@ class Speech {
       if (process.platform === "win32")
         native = await this.worker.request({ command: "voices" });
       else if (process.platform === "darwin") {
-        const { stdout } = await exec("/usr/bin/say", ["-v", "?"]);
+        const { stdout } = await exec("/usr/bin/say", ["-v", "?"], { timeout: 10000 });
         native = stdout
           .split("\n")
           .map((line) => line.match(/^(.+?)\s+([a-z]{2}_[A-Z]{2})\s+#/))
@@ -115,7 +112,7 @@ class Speech {
             lang: m[2].replace("_", "-"),
             engine: "native",
           }));
-      } else error = "Use Edge or Piper on this platform";
+      } else error = "Use online or local neural narration on this platform";
     } catch (e) {
       error = e.message;
     }
@@ -148,8 +145,7 @@ class Speech {
       voice,
       rate = 1,
       pitch = 0,
-      piperPath,
-      modelPath,
+      language = "ko",
       modelId,
       threads,
       quality = "balanced",
@@ -157,7 +153,8 @@ class Speech {
     if (typeof text !== "string" || !text.trim() || text.length > 1800)
       throw Error("Narration text is empty or exceeds the length limit");
     if (
-      !["native", "edge", "piper", "neural"].includes(engine) ||
+      !["native", "edge", "neural"].includes(engine) ||
+      !["ko", "en"].includes(language) ||
       !Number.isFinite(rate) ||
       rate < 0.5 ||
       rate > 3 ||
@@ -174,12 +171,11 @@ class Speech {
           voice,
           rate,
           pitch,
-          piperPath,
-          modelPath,
+          language,
           modelId,
           threads,
           quality,
-          v: engine === "edge" ? 5 : 4,
+          v: engine === "edge" ? 6 : 5,
         }),
       )
       .digest("hex");
@@ -201,8 +197,7 @@ class Speech {
       voice,
       rate,
       pitch,
-      piperPath,
-      modelPath,
+      language,
       modelId,
       threads,
       quality,
@@ -271,6 +266,7 @@ class Speech {
       result = await this.models.generate({
         modelId,
         voice,
+        language,
         text,
         rate,
         threads,
@@ -302,46 +298,6 @@ class Speech {
         ],
         { timeout: 60000 },
       );
-    } else if (engine === "piper") {
-      if (
-        !path.isAbsolute(piperPath || "") ||
-        !path.isAbsolute(modelPath || "") ||
-        !modelPath.endsWith(".onnx")
-      )
-        throw Error("Select the Piper executable and ONNX voice model in settings");
-      await new Promise((resolve, reject) => {
-        const child = spawn(
-          piperPath,
-          [
-            "--model",
-            modelPath,
-            "--output_file",
-            file,
-            "--length_scale",
-            String(1 / rate),
-          ],
-          { windowsHide: true },
-        );
-        let error = "";
-        const timer = setTimeout(() => {
-          child.kill();
-          reject(Error("Piper synthesis timed out"));
-        }, 60000);
-        child.stderr.on("data", (data) => {
-          error = (error + data).slice(-1500);
-        });
-        child.on("error", (e) => {
-          clearTimeout(timer);
-          reject(e);
-        });
-        child.on("exit", (code) => {
-          clearTimeout(timer);
-          code === 0
-            ? resolve()
-            : reject(Error(error || `Piper exited with code ${code}`));
-        });
-        child.stdin.end(text + "\n");
-      });
     } else throw Error("This offline speech engine is not supported on this system");
     if ((await fs.stat(file)).size <= 44)
       throw Error("The speech service returned no valid audio");

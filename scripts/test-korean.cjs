@@ -181,12 +181,43 @@ async function writeKoreanPdf(app, destination) {
     await page.waitForTimeout(1200);
     assert.match(await frameText(), /가나다라마바사 아자차카타파하/);
     assert.match(await frameText(), /값밟엇앉않/);
+    const typography = await page.evaluate(async () => {
+      const doc = document.querySelector(".epub-container iframe").contentDocument;
+      await doc.fonts.ready;
+      const body = getComputedStyle(doc.body);
+      const paragraph = getComputedStyle(doc.querySelector("p"));
+      return {
+        injectedRules: doc.querySelector('style[data-chaek-fonts="korean"]').textContent.length,
+        loaded: [...doc.fonts].filter((f) => f.status === "loaded").map((f) => f.family),
+        fontFamily: body.fontFamily,
+        platform: navigator.platform,
+        fontSize: body.fontSize,
+        lineHeight: paragraph.lineHeight,
+        wordBreak: paragraph.wordBreak,
+      };
+    });
+    assert.ok(typography.injectedRules > 10000);
+    if (typography.platform.includes("Mac"))
+      assert.match(typography.fontFamily, /Apple SD Gothic Neo/);
+    else
+      assert.ok(typography.loaded.some((family) => family.includes("Noto Sans KR Variable")));
+    assert.equal(typography.fontSize, "19px");
+    assert.equal(typography.wordBreak, "keep-all");
     assert.equal(
       await page.locator(".reader-toolbar").evaluate((toolbar) => getComputedStyle(toolbar).backdropFilter),
       "none",
     );
     await page.screenshot({ path: path.join(base, "epub-korean.png") });
-    passed.push("Korean EPUB glyphs, mixed scripts and solid reader toolbar render");
+    await page.getByRole("button", { name: "Themes and settings", exact: true }).click();
+    await page.getByRole("combobox", { name: "Reading font", exact: true }).selectOption("serif");
+    await page.waitForFunction(() => {
+      const doc = document.querySelector(".epub-container iframe")?.contentDocument;
+      return doc && [...doc.fonts].some((f) => f.family.includes("Noto Serif KR Variable") && f.status === "loaded");
+    });
+    await page.screenshot({ path: path.join(base, "epub-korean-serif.png") });
+    await page.getByRole("combobox", { name: "Reading font", exact: true }).selectOption("apple");
+    await page.getByRole("button", { name: "Themes and settings", exact: true }).click();
+    passed.push("Korean EPUB glyphs, bundled iframe fonts, mixed scripts and solid reader toolbar render");
 
     await page.getByRole("button", { name: "Search in book", exact: true }).click();
     const search = page.getByRole("textbox", { name: "Search in book", exact: true });

@@ -29,7 +29,7 @@ Download a release from [yeongjunyoo/chaek-reader](https://github.com/yeongjunyo
 | Windows portable | `Chaek-x.y.z-x64.exe` | Runs without installation |
 | macOS Apple Silicon | `Chaek-x.y.z-arm64.dmg` | Open the DMG and drag Chaek to Applications |
 
-Release installations do not require Node.js, Python, or Calibre. Calibre is optional and only needed for additional conversion formats. macOS 13 or later is required.
+Release installations do not require Node.js, Python, or Calibre. Calibre is optional and only needed for additional conversion formats. macOS 13.5 or later is required.
 
 > [!WARNING]
 > Windows binaries are currently unsigned, so SmartScreen may display a warning. macOS builds use local ad-hoc signing and are not notarized; macOS may block the first launch. Do not describe either build as fully signed or notarized.
@@ -91,6 +91,8 @@ Open a cover to enter the reader. Turn pages with **← →** or **PageUp / Page
 
 Select **Aa** to change theme, font, font size, line height, letter spacing, paragraph spacing, and brightness. Choose single- or two-page layout, paged or scrolling mode, and curl, slide, fade, or no page-turn animation.
 
+**Apple SD Gothic Neo** uses the installed macOS family and falls back to bundled Noto Sans KR on Windows. **Noto Sans Korean** and **Noto Serif Korean** are bundled on both platforms. **Book default** preserves the EPUB's own font declarations. Korean text avoids breaks inside words where possible.
+
 <table>
   <tr>
     <td><img src="assets/screenshots/reader-themes.png" alt="Theme and typography controls"></td>
@@ -114,7 +116,7 @@ Select **Aa** to change theme, font, font size, line height, letter spacing, par
 
 PDFs retain their original page layout and support search, bookmarks, and read-aloud when a text layer is present. PDF text highlighting is not currently supported. Scanned PDFs require OCR in another tool before search or narration can work.
 
-Korean-language DRM-free EPUBs and text-based PDFs are supported reading and test scenarios. Use an installed font with Korean glyph coverage if text appears blank or incorrect. EPUB markup, embedded fonts, PDF font mappings, scans, and complex layouts vary; Chaek does not guarantee perfect rendering for every PDF.
+Korean-language DRM-free EPUBs and text-based PDFs are supported reading and test scenarios. The bundled Korean fonts do not require a separate font download. EPUB markup, embedded fonts, PDF font mappings, scans, and complex layouts vary; Chaek does not guarantee perfect rendering for every PDF.
 
 ![Reading a PDF](assets/screenshots/reader-pdf.png)
 
@@ -198,29 +200,21 @@ Apple Books sometimes saves only the CFI at the start of a page instead of the e
 
 ## Read aloud
 
-Open **Settings → Read aloud**, select an engine and voice, and press play in the reader. Adjust speed, volume, sleep timer, and automatic page turning.
+Open **Settings → Narration**, choose Korean or English, select an engine and voice, and press play in the reader. Adjust speed, volume, sleep timer, and automatic page turning.
 
 | Engine | Use case | Book text sent elsewhere? |
 | --- | --- | --- |
-| **Edge online** | Many online voices, including Chinese, English, Japanese, and Cantonese | Yes: the current and next sentence go to Microsoft |
-| **System voices** | Use voices already installed on the computer | No |
-| **Neural offline** | Downloadable local models | No; downloading a model requires internet |
-| **Piper** | An existing local Piper installation and model | No |
+| **Online** | Microsoft Korean and English neural voices | Yes: the current and next sentence go to Microsoft |
+| **Local neural** | Supertonic 3 on this computer | No; downloading the model requires internet |
+| **System** | Voices already installed on the computer | No |
 
-### Download a local model
+### Download the local model
 
-1. Select **Neural offline**.
-2. Under **Download models**, review each model's language, size, and license, then download it.
-3. Select it under **Local model** and choose a voice.
-4. Use **Preview** to test it. The first sentence may take longer to initialize.
+1. Select **Local neural**.
+2. Under **Download local models**, review the OpenRAIL-M license and use restrictions, then select **Accept license & download**.
+3. Choose one of ten preset voices and use **Preview voice**. The first sentence may take longer to initialize.
 
-| Model | Approximate size | Languages | Voices |
-| --- | --- | --- | --- |
-| ZipVoice | 156 MB | Chinese, English, mixed | Two female voices |
-| Pocket TTS | 162 MB | English | Alba and Bill |
-| Kitten Mini 0.8 | 64 MB | English | Eight |
-
-Models run on the CPU with 1, 2, or 4 threads. ZipVoice and Pocket offer fast, balanced, and detailed quality settings. Models remain on the local computer and are not synchronized. English-only models cannot narrate Chinese, Japanese, or Korean; choose a voice that supports the book's language.
+Supertonic 3 is approximately 123 MiB and supports Korean and English on the CPU with 1, 2, or 4 threads. The model remains on this computer and is not synchronized. Generated narration is AI-generated; the OpenRAIL-M license and use restrictions apply. The upstream project is archived, so Chaek uses a pinned sherpa-onnx model asset rather than claiming ongoing upstream support.
 
 ## Desktop subtitles
 

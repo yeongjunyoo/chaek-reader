@@ -607,15 +607,16 @@ app
         })
       ).toDataURL();
     });
-    handle("book:cover", async (id) => {
-      const url = await shelf.cover(id);
-      if (!url) return null;
-      const image = nativeImage.createFromDataURL(url);
-      if (image.isEmpty()) return null;
-      return image.getSize().width > 320
-        ? image.resize({ width: 320, quality: "good" }).toDataURL()
-        : url;
-    });
+    handle("book:cover", async (id) =>
+      shelf.cover(id, async (url) => {
+        const image = nativeImage.createFromDataURL(url);
+        if (image.isEmpty()) return null;
+        const thumbnail = image.getSize().width > 320
+          ? image.resize({ width: 320, quality: "good" })
+          : image;
+        return `data:image/jpeg;base64,${thumbnail.toJPEG(85).toString("base64")}`;
+      }),
+    );
     handle("book:save", (id, patch) => shelf.save(id, patch));
     handle("settings:save", (patch) => {
       if (patch?.mac) throw Error(t("Use the Mac mode settings API"));
@@ -626,19 +627,6 @@ app
       const result = await speech.generate(request);
       const { file, ...metadata } = result;
       return { ...metadata, url: media(file) };
-    });
-    handle("speech:pick", async (kind) => {
-      const result = await dialog.showOpenDialog(main, {
-        title:
-          kind === "model"
-            ? t("Choose a Piper ONNX voice model")
-            : t("Choose the Piper executable"),
-        properties: ["openFile"],
-        ...(kind === "model"
-          ? { filters: [{ name: "ONNX", extensions: ["onnx"] }] }
-          : {}),
-      });
-      return result.canceled ? null : result.filePaths[0];
     });
     handle("overlay:show", (show) => showOverlay(show), true);
     handle("overlay:publish", (state) => {

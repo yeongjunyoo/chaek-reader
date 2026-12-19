@@ -132,12 +132,7 @@ const { atomicJson } = require("../desktop/library.cjs");
         `${tab}: untranslated visible UI; tabs=${names}`,
       );
       if (index === 3) {
-        for (const engine of [
-          "Neural offline",
-          "System offline",
-          "Piper local",
-          "Edge · Default",
-        ]) {
+        for (const engine of ["Online", "Local neural", "System"]) {
           await page
             .locator(".engine-tabs")
             .getByRole("button", { name: engine, exact: true })

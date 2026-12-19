@@ -36,8 +36,8 @@ export function ModelManager({
     }
   };
   return (
-    <section className="model-manager" aria-label={t("Downloadable local models")}>
-      <h3>{t("Download local models")}</h3>
+    <section className="model-manager" aria-label={t("Offline Korean and English model")}>
+      <h3>{t("Offline Korean & English model")}</h3>
       <p className="help">
         {t(
           "Read aloud offline after downloading. No Python or program paths are needed. Models stay on this computer and synthesis does not send book text to the cloud.",
@@ -51,8 +51,7 @@ export function ModelManager({
             <div>
               <strong>{t(m.name)}</strong>
               <span>
-                {t("{0}{1} MiB download · {2}", [
-                  m.legacy ? t("Installed legacy model · ") : "",
+                {t("{0} MiB download · {1}", [
                   Math.round(m.size / 1048576),
                   t(m.license),
                 ])}
@@ -97,7 +96,7 @@ export function ModelManager({
               ) : (
                 <button onClick={() => install(m)}>
                   <Download size={14} />
-                  {t("Download")}
+                  {m.license.startsWith("OpenRAIL") ? t("Accept license & download") : t("Download")}
                 </button>
               )}
             </div>
